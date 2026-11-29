@@ -8,7 +8,9 @@ const REGIONS = [
   'Ростов-на-Дону', 'Уфа', 'Самара', 'Омск',
 ]
 
-export default function SearchBar({ onSearch, loading }) {
+const EXAMPLES = ['шины 205/55 R16', 'ноутбук lenovo', 'куртка зимняя мужская']
+
+export default function SearchBar({ onSearch, loading, examples = EXAMPLES }) {
   const [query, setQuery] = useState('')
   const [region, setRegion] = useState('Москва')
   const [focused, setFocused] = useState(false)
@@ -129,7 +131,7 @@ export default function SearchBar({ onSearch, loading }) {
         </button>
       </div>
       <div className={styles.examples}>
-        {['шины 205/55 R16', 'ноутбук lenovo', 'куртка зимняя мужская'].map(example => (
+        {examples.map(example => (
           <button
             key={example}
             type="button"

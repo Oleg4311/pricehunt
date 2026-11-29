@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import SearchBar from './components/SearchBar.jsx'
 import ResultsSection from './components/ResultsSection.jsx'
 import Header from './components/Header.jsx'
@@ -6,13 +6,22 @@ import CorrectionBanner from './components/CorrectionBanner.jsx'
 import StatsBar from './components/StatsBar.jsx'
 import ErrorState from './components/ErrorState.jsx'
 import styles from './App.module.css'
-import { searchProducts } from './utils/api.js'
+import { fetchDemoMode, searchProducts, STATIC_DEMO } from './utils/api.js'
+
+const HINTS = ['Одежда', 'Шины', 'Ноутбук', 'Принтер', 'Кроссовки', 'МФУ']
+// The only queries the demo data can answer.
+const DEMO_HINTS = ['шины 205/55 R16', 'ноутбук', 'лазерный принтер', 'куртка зимняя мужская']
 
 export default function App() {
   const [loading, setLoading] = useState(false)
   const [results, setResults] = useState(null)
   const [error, setError] = useState(null)
   const [activeSource, setActiveSource] = useState('all')
+  const [demoMode, setDemoMode] = useState(STATIC_DEMO)
+
+  useEffect(() => {
+    fetchDemoMode().then(setDemoMode).catch(() => {})
+  }, [])
 
   const handleSearch = useCallback(async ({ query, region }) => {
     setLoading(true)
@@ -40,6 +49,13 @@ export default function App() {
       <Header />
 
       <main className={styles.main}>
+        {demoMode && (
+          <div className={styles.demoBanner} role="note">
+            <strong>Демо-режим.</strong> Все товары, цены, продавцы и отзывы вымышлены; запросы к
+            площадкам не выполняются.
+          </div>
+        )}
+
         <section className={styles.hero}>
           <div className={styles.heroTag}>Tender Hack · Санкт-Петербург</div>
           <h1 className={styles.heroTitle}>
@@ -49,7 +65,11 @@ export default function App() {
           <p className={styles.heroSub}>
             Поиск по Яндекс Маркету, Ozon, Wildberries и открытому Рунету
           </p>
-          <SearchBar onSearch={handleSearch} loading={loading} />
+          <SearchBar
+            onSearch={handleSearch}
+            loading={loading}
+            examples={demoMode ? DEMO_HINTS : undefined}
+          />
         </section>
 
         {results && (
@@ -91,7 +111,7 @@ export default function App() {
         {!results && !loading && (
           <div className={styles.emptyState}>
             <div className={styles.emptyGrid}>
-              {['Одежда', 'Шины', 'Ноутбук', 'Принтер', 'Кроссовки', 'МФУ'].map(hint => (
+              {(demoMode ? [] : HINTS).map(hint => (
                 <button
                   key={hint}
                   className={styles.hintChip}
