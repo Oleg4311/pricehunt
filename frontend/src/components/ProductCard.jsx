@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import styles from './ProductCard.module.css'
+import { safeUrl } from '../utils/url.js'
 
 function fmtPrice(v) {
   if (!v) return null
@@ -13,7 +14,7 @@ export default function ProductCard({ item, accentColor }) {
   const [expanded, setExpanded] = useState(false)
 
   const image = item.mainImage || item.image_url || item.images?.[0]
-  const link = item.url || item.product_url
+  const link = safeUrl(item.url || item.product_url)
 
   function handleCardClick(e) {
     if (!link) return

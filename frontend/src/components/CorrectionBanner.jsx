@@ -9,7 +9,7 @@ export default function CorrectionBanner({ original, corrected, variants = [], s
         <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
       </svg>
       <span>
-        {corrected && corrected !== original ? (
+        {corrected && corrected.toLowerCase() !== original.toLowerCase().trim() ? (
           <>
             Запрос исправлен:{' '}
             <span className={styles.original}>{original}</span>
