@@ -4,7 +4,7 @@ import asyncio
 import pytest
 from fastapi.testclient import TestClient
 
-from app.demo.source import load_demo_data
+from app.demo.source import load_demo_data, run_demo_source
 from app.main import app
 from scripts.export_demo import TARGET, build_snapshot, render
 
@@ -45,6 +45,15 @@ def test_demo_does_not_mix_unrelated_offers(client):
     titles = [item["title"] for item in body["recommended"]]
     assert titles and all("Ноутбук" in title for title in titles)
     assert client.post("/api/search", json={"query": "велосипед"}).json()["summary"]["totalFound"] == 0
+
+
+def test_demo_source_selects_offers_by_keyword():
+    def titles(query):
+        result = asyncio.run(run_demo_source("wildberries", query, [query], "office", "Москва", 10))
+        return [item.title for item in result.items]
+
+    assert titles("лазерный принтер") == ["Лазерный принтер Печатник М100 (пример)"]
+    assert titles("степлер") == []
 
 
 def test_demo_suggestions_stay_local(client):
