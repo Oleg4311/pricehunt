@@ -169,6 +169,12 @@ def calculate_completeness(item: "ProductItem") -> float:
     return round(sum(1 for item_ok in checks if item_ok) / len(checks), 4)
 
 
+def safe_float(value: Any) -> float:
+    """First number in a value such as "4,7" or "1 200"; 0 if there is none."""
+    match = re.search(r"\d+(?:[.,]\d+)?", re.sub(r"\s", "", str(value or "")))
+    return float(match.group(0).replace(",", ".")) if match else 0.0
+
+
 def normalize_price(value: Any) -> float:
     if value is None:
         return 0
@@ -181,10 +187,18 @@ def normalize_price(value: Any) -> float:
     match = re.search(r"(\d[\d\s.,]{1,14})", text)
     if not match:
         return 0
-    number = re.sub(r"[^\d]", "", match.group(1))
-    if not number:
+    number = match.group(1).strip(" .,\t\r\n")
+    # One or two digits after the last "." or "," are kopecks ("1299.00", "1 299,50");
+    # three digits are a thousands group ("12,990", "1.299").
+    fraction = 0.0
+    kopecks = re.search(r"[.,](\d{1,2})$", number)
+    if kopecks:
+        fraction = float(f"0.{kopecks.group(1)}")
+        number = number[: kopecks.start()]
+    digits = re.sub(r"[^\d]", "", number)
+    if not digits:
         return 0
-    val = float(number)
+    val = float(digits) + fraction
     if val > 10_000_000 and val % 100 == 0:
         val /= 100
     return val if 1 <= val <= 100_000_000 else 0

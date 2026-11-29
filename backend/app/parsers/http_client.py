@@ -50,6 +50,15 @@ _PROXY_BAN_CODES = {403, 407, 429, 451}
 _PROXY_COOLDOWN_SEC = 600  # 10 минут
 
 
+def mask_proxy(proxy: str) -> str:
+    """Proxy address without the user name and password, safe for logs."""
+    parsed = urlparse(proxy)
+    if not parsed.hostname:
+        return "***" if "@" in proxy else proxy
+    port = f":{parsed.port}" if parsed.port else ""
+    return f"{parsed.scheme}://{parsed.hostname}{port}"
+
+
 class ProxyManager:
     """Менеджер пула прокси с отслеживанием здоровья и cooldown'ом."""
 
@@ -103,7 +112,7 @@ class ProxyManager:
         if ban:
             until = time.monotonic() + _PROXY_COOLDOWN_SEC
             self._cooldown[proxy] = until
-            logger.info("[proxy] cooldown=%s status=%d fails=%d", proxy, status_code, self._failures[proxy])
+            logger.info("[proxy] cooldown=%s status=%d fails=%d", mask_proxy(proxy), status_code, self._failures[proxy])
 
     def has_proxies(self) -> bool:
         return bool(self._proxies)

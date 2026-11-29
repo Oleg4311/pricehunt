@@ -297,9 +297,12 @@ class YandexMarketParser:
 
     def _extract_price(self, node: dict) -> float:
         # Direct keys
-        direct = normalize_price(node.get("price") or node.get("priceValue") or node.get("value"))
-        if direct:
-            return direct
+        for key in ("price", "priceValue", "value"):
+            value = node.get(key)
+            if isinstance(value, (int, float, str)):
+                direct = normalize_price(value)
+                if direct:
+                    return direct
         # Nested: prices.min.value, price.value, etc.
         for prices_key in ("prices", "price"):
             prices = node.get(prices_key)
