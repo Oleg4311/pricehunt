@@ -10,7 +10,8 @@ services:
     environment:
       - PYTHONUNBUFFERED=1
       - LOG_LEVEL=INFO
-      - PROXY_URL=http://znngrkle:v2nlkz3z19zm@64.137.96.74:6641
+      - PROXY_URL=${PROXY_URL:-}
+      - PROXY_LIST=${PROXY_LIST:-}
     networks:
       - tenderhack_net
     healthcheck:
