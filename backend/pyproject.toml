@@ -1,0 +1,11 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+
+[tool.ruff.lint]
+# Errors that point at real defects; the hackathon code is not reformatted.
+select = ["E4", "E7", "E9", "F", "B"]
