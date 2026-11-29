@@ -14,26 +14,6 @@ logger = logging.getLogger(__name__)
 
 _COOKIE_DIR = pathlib.Path(os.getenv("BROWSER_DATA_DIR", "/tmp/browser-cookies"))
 
-# Локальный OCR для простых текстовых капч (без внешних API)
-try:
-    import ddddocr as _ddddocr
-    _ocr = _ddddocr.DdddOcr(show_ad=False)
-    _HAS_OCR = True
-except Exception:
-    _ocr = None
-    _HAS_OCR = False
-
-
-def solve_local_captcha(image_bytes: bytes) -> str:
-    """Решает простую текстовую капчу локально через ddddocr (ONNX-модель, без интернета)."""
-    if not _HAS_OCR or not image_bytes:
-        return ""
-    try:
-        return _ocr.classification(image_bytes)
-    except Exception:
-        return ""
-
-
 async def _load_saved_cookies(context, key: str) -> None:
     """Загружает сохранённые cookies из файла в контекст браузера."""
     try:
@@ -599,7 +579,7 @@ async def fetch_rendered_html(
 
             # Умный scroll: остановиться если 2 прохода без новых product XHR
             no_new_rounds = 0
-            for i in range(max(0, scroll_steps)):
+            for _ in range(max(0, scroll_steps)):
                 prev_count = len(product_payloads)
                 try:
                     await page.mouse.wheel(0, random.randint(800, 1400))
@@ -715,12 +695,6 @@ async def fetch_rendered_html(
                 except Exception:
                     pass
             # Context is NOT closed here — it persists to keep cookies/session alive
-
-
-async def new_page(context_options: dict | None = None):
-    browser = await get_browser()
-    context = await browser.new_context(**(context_options or {}))
-    return await context.new_page()
 
 
 async def close_browser() -> None:

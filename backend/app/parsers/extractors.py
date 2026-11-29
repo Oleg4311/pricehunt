@@ -8,7 +8,7 @@ try:
 except ModuleNotFoundError:
     BeautifulSoup = None
 
-from app.parsers.common import ProductItem, clean_text, default_geo, normalize_price, normalize_url
+from app.parsers.common import ProductItem, clean_text, default_geo, normalize_price, normalize_url, safe_float
 
 
 def _soup(html: str):
@@ -278,6 +278,16 @@ def find_products_in_json(data: Any, _depth: int = 0, _max: int = 20) -> list[di
     return results
 
 
+def _price_with_currency(text: str) -> float:
+    """First price followed by a rouble sign or word; 0 if the text has none."""
+    pattern = r"(?<!\d)(\d{1,3}(?:\s\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d+)?)\s*(?:₽|руб|rub)"
+    for match in re.finditer(pattern, text or "", re.I):
+        price = normalize_price(match.group(1))
+        if price >= 20:
+            return price
+    return 0
+
+
 def _card_to_dict(card, base_url: str = "") -> dict:
     """Extract product data from one DOM card element by semantic patterns."""
     # Title: first meaningful heading or labeled text node
@@ -311,7 +321,8 @@ def _card_to_dict(card, base_url: str = "") -> dict:
         if price:
             break
     if not price:
-        price = normalize_price(card.get_text(" ", strip=True))
+        # Only a number next to a currency sign counts: "27 дюймов" is not a price.
+        price = _price_with_currency(card.get_text(" ", strip=True))
 
     # URL: first meaningful link
     url = ""
@@ -588,7 +599,7 @@ def extract_breadcrumbs(html: str) -> list[str]:
 
 def extract_price(html: str) -> float:
     if BeautifulSoup is None:
-        return normalize_price(html[:120_000])
+        return _price_with_currency(clean_text(html[:160_000]))
     soup = _soup(html)
     for selector in ('[itemprop="price"]', 'meta[property="product:price:amount"]', '[class*="price" i]'):
         for tag in soup.select(selector):
@@ -602,20 +613,18 @@ def extract_price(html: str) -> float:
                 return text_price
             if content_price >= 20:
                 return content_price
-    text = clean_text(html[:160_000])
-    for match in re.finditer(r"(\d[\d\s.,]{1,12})\s*(?:₽|руб\.?|rub)", text, re.I):
-        price = normalize_price(match.group(1))
-        if price >= 20:
-            return price
-    fallback = normalize_price(html[:120_000])
-    return fallback if fallback >= 20 else 0
+    # No fallback to "any number on the page": a missing price is better than an invented one.
+    return _price_with_currency(clean_text(html[:160_000]))
 
 
 def extract_rating(html: str) -> tuple[float, int]:
     text = clean_text(_soup(html).get_text(" ", strip=True)) if BeautifulSoup is not None else clean_text(html)
     rating = 0.0
     reviews = 0
-    m = re.search(r"([1-5][.,]\d)", text)
+    # A bare "4.5" may be a screen size or a version, so require rating wording around it.
+    m = re.search(r"(?:рейтинг|оценка|rating)\D{0,20}?([1-5][.,]\d)(?!\d)", text, re.I) or re.search(
+        r"(?<![\d.,])([1-5][.,]\d)\s*(?:из\s*5|/\s*5)", text, re.I
+    )
     if m:
         rating = float(m.group(1).replace(",", "."))
     r = re.search(r"(\d[\d\s]*)\s*(?:отзыв|оцен)", text, re.I)
@@ -665,12 +674,16 @@ def extract_geo(html: str) -> dict[str, Any]:
 
 
 def _product_from_mapping(data: dict[str, Any], url: str, source: str) -> ProductItem:
-    offers = data.get("offers") if isinstance(data.get("offers"), dict) else {}
+    offers = data.get("offers")
+    if isinstance(offers, list):
+        offers = next((offer for offer in offers if isinstance(offer, dict)), {})
+    if not isinstance(offers, dict):
+        offers = {}
     aggregate = data.get("aggregateRating") if isinstance(data.get("aggregateRating"), dict) else {}
     image = data.get("image") or data.get("images")
     images = image if isinstance(image, list) else [image] if image else []
     title = data.get("name") or data.get("title") or data.get("model") or ""
-    price = normalize_price(offers.get("price") or data.get("price") or data.get("lowPrice"))
+    price = normalize_price(offers.get("price") or offers.get("lowPrice") or data.get("price") or data.get("lowPrice"))
     return ProductItem(
         source=source,
         sourceType="runet" if source == "runet" else "marketplace",
@@ -684,8 +697,8 @@ def _product_from_mapping(data: dict[str, Any], url: str, source: str) -> Produc
         oldPrice=normalize_price(data.get("oldPrice") or data.get("basePrice")),
         availability=clean_text(offers.get("availability") or data.get("availability")),
         seller=clean_text((offers.get("seller") or {}).get("name") if isinstance(offers.get("seller"), dict) else data.get("seller")),
-        rating=float(aggregate.get("ratingValue") or data.get("ratingValue") or 0),
-        reviewsCount=int(float(aggregate.get("reviewCount") or data.get("reviewCount") or 0)),
+        rating=safe_float(aggregate.get("ratingValue") or data.get("ratingValue")),
+        reviewsCount=int(safe_float(aggregate.get("reviewCount") or data.get("reviewCount"))),
         images=[normalize_url(str(i), url) for i in images if i],
         url=normalize_url(data.get("url") or url, url),
         description=clean_text(data.get("description"))[:2000],
