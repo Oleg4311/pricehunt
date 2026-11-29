@@ -1,8 +1,10 @@
 import asyncio
 import copy
+import logging
 import time
 from typing import Any
 
+from app.demo.source import DEMO_NOTICE, demo_mode, run_demo_source
 from app.parsers.common import SOURCE_KEYS, SourceResult, calculate_completeness, calculate_relevance, relevance_breakdown
 from app.parsers.aggregator import AggregatorParser
 from app.parsers.ml_ranker import rank_items
@@ -11,6 +13,8 @@ from app.parsers.query_normalizer import detect_category_from_query, expand_quer
 from app.parsers.runet import RunetParser, _resolve_category
 from app.parsers.wildberries import WildberriesParser
 from app.parsers.yandex_market import YandexMarketParser
+
+logger = logging.getLogger(__name__)
 
 PARSERS = {
     "wildberries": WildberriesParser,
@@ -144,14 +148,14 @@ async def _run_aggregator(query: str, expanded: list[str], category: str, region
         return SourceResult(source, "error", errorReason=str(exc))
 
 
-async def _run_price_ru_augmentation(
-    target_source: str,
+async def _run_price_ru(
     query: str,
     expanded: list[str],
     category: str,
     region: str,
     limit: int,
 ) -> SourceResult:
+    """Query price.ru once per search; the offers are split between sources afterwards."""
     started = time.perf_counter()
     try:
         parser = AggregatorParser()
@@ -171,41 +175,43 @@ async def _run_price_ru_augmentation(
                     if result.status == "empty":
                         result.status = "ok"
             except Exception:
-                pass
-        items = [
-            item
-            for item in result.items
-            if (item.source if item.source in SOURCE_KEYS else "runet") == target_source
-        ]
-        diagnostics = {
-            "sourceHost": "price.ru",
-            "mode": "always_on_augmentation",
-            "targetSource": target_source,
-            "priceRuStatus": result.status,
-            "priceRuErrorReason": result.errorReason,
-            "latencyMs": int((time.perf_counter() - started) * 1000),
-            "priceRuOfferGraph": result.diagnostics,
-        }
-        return SourceResult(
-            target_source,
-            "ok" if items else "empty",
-            len(items),
-            "",
-            items,
-            diagnostics=diagnostics,
-        )
+                logger.info("[price.ru] expanded query failed", exc_info=True)
+        result.diagnostics = {**result.diagnostics, "latencyMs": int((time.perf_counter() - started) * 1000)}
+        return result
     except Exception as exc:
         return SourceResult(
-            target_source,
+            "aggregator",
             "error",
-            errorReason=f"price.ru augmentation error: {exc}",
-            diagnostics={
-                "sourceHost": "price.ru",
-                "mode": "always_on_augmentation",
-                "targetSource": target_source,
-                "latencyMs": int((time.perf_counter() - started) * 1000),
-            },
+            errorReason=f"price.ru augmentation error: {type(exc).__name__}",
+            diagnostics={"latencyMs": int((time.perf_counter() - started) * 1000)},
         )
+
+
+def _merge_price_ru(bucket: SourceResult, price_ru: SourceResult) -> None:
+    """Add the price.ru offers that belong to this source and keep the direct parser's status visible."""
+    items = [
+        item
+        for item in price_ru.items
+        if (item.source if item.source in SOURCE_KEYS else "runet") == bucket.source
+    ]
+    info = {
+        "sourceHost": "price.ru",
+        "mode": "always_on_augmentation",
+        "targetSource": bucket.source,
+        "priceRuStatus": price_ru.status,
+        "priceRuErrorReason": price_ru.errorReason,
+        "priceRuOfferGraph": price_ru.diagnostics,
+        "itemsAdded": len(items),
+    }
+    bucket.diagnostics["priceRuAugmentation"] = info
+    if not items:
+        return
+    bucket.items.extend(items)
+    if bucket.status in {"blocked", "error", "empty"}:
+        bucket.diagnostics["directStatus"] = bucket.status
+        bucket.diagnostics["directErrorReason"] = bucket.errorReason
+        bucket.status = "ok"
+        bucket.errorReason = ""
 
 
 def _postprocess(result: SourceResult, normalized: str, limit: int) -> SourceResult:
@@ -238,16 +244,15 @@ async def search_products(query: str, category: str, region: str, limit: int = 1
     expanded = expand_query(normalized, category)
     limit = max(1, min(int(limit or 10), 30))
 
+    demo = demo_mode()
+    runner = run_demo_source if demo else _run_source
     active_sources = CATEGORY_SOURCES.get(category, SOURCE_KEYS)
     tasks = {
-        source: asyncio.create_task(_run_source(source, normalized, expanded, category, region, limit))
+        source: asyncio.create_task(runner(source, normalized, expanded, category, region, limit))
         for source in active_sources
     }
-    price_ru_tasks = {
-        source: asyncio.create_task(_run_price_ru_augmentation(source, normalized, expanded, category, region, limit))
-        for source in active_sources
-    }
-    all_tasks = list(tasks.values()) + list(price_ru_tasks.values())
+    price_ru_task = None if demo else asyncio.create_task(_run_price_ru(normalized, expanded, category, region, limit))
+    all_tasks = list(tasks.values()) + ([price_ru_task] if price_ru_task else [])
     done, pending = await asyncio.wait(all_tasks, timeout=85)
     for task in pending:
         task.cancel()
@@ -270,38 +275,18 @@ async def search_products(query: str, category: str, region: str, limit: int = 1
         else:
             raw_by_source[source] = SourceResult(source, "error", errorReason="global timeout > 85s")
 
-    for source, price_task in price_ru_tasks.items():
-        bucket = raw_by_source[source]
-        if price_task in done and not price_task.cancelled():
-            price_result = price_task.result()
-            if isinstance(price_result, SourceResult):
-                bucket.diagnostics.setdefault("priceRuAugmentation", price_result.diagnostics)
-                if price_result.items:
-                    bucket.items.extend(price_result.items)
-                    if bucket.status in {"blocked", "error", "empty", "skipped"}:
-                        bucket.status = "ok"
-                        bucket.errorReason = ""
-                    bucket.diagnostics["priceRuAugmentation"]["itemsAdded"] = len(price_result.items)
-            else:
-                bucket.diagnostics.setdefault(
-                    "priceRuAugmentation",
-                    {"sourceHost": "price.ru", "mode": "always_on_augmentation", "error": str(price_result)},
-                )
+    if price_ru_task:
+        if price_ru_task in done and not price_ru_task.cancelled():
+            price_ru = price_ru_task.result()
         else:
-            bucket.diagnostics.setdefault(
-                "priceRuAugmentation",
-                {
-                    "sourceHost": "price.ru",
-                    "mode": "always_on_augmentation",
-                    "targetSource": source,
-                    "error": "global timeout > 85s",
-                },
-            )
+            price_ru = SourceResult("aggregator", "error", errorReason="global timeout > 85s")
+        for source in active_sources:
+            _merge_price_ru(raw_by_source[source], price_ru)
     raw = [raw_by_source[source] for source in SOURCE_KEYS]
 
     groups = {}
     all_items = []
-    for source, result in zip(SOURCE_KEYS, raw):
+    for source, result in zip(SOURCE_KEYS, raw, strict=True):
         result = _postprocess(result, normalized, limit)
         groups[source] = result.to_group()
         all_items.extend(result.items)
@@ -309,6 +294,8 @@ async def search_products(query: str, category: str, region: str, limit: int = 1
     prices = [item.price for item in all_items if item.price]
     recommended = rank_items(all_items, normalized)
     return {
+        "demoMode": demo,
+        "demoNotice": DEMO_NOTICE if demo else "",
         "query": query,
         "normalizedQuery": normalized,
         "expandedQueries": expanded,
