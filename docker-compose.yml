@@ -3,13 +3,13 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: tenderhack_backend
     restart: unless-stopped
     ports:
-      - "8000:8000"
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
     environment:
       - PYTHONUNBUFFERED=1
-      - LOG_LEVEL=INFO
+      # 1 = synthetic offers, no requests to any external site
+      - DEMO_MODE=${DEMO_MODE:-0}
       - PROXY_URL=${PROXY_URL:-}
       - PROXY_LIST=${PROXY_LIST:-}
     networks:
@@ -25,10 +25,9 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    container_name: tenderhack_frontend
     restart: unless-stopped
     ports:
-      - "3000:80"
+      - "127.0.0.1:${FRONTEND_PORT:-3000}:80"
     depends_on:
       backend:
         condition: service_healthy
