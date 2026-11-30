@@ -4,7 +4,7 @@ import asyncio
 import pytest
 from fastapi.testclient import TestClient
 
-from app.demo.source import load_demo_data, run_demo_source
+from app.demo.source import LIVE_WARNING, load_demo_data, run_demo_source
 from app.main import app
 from scripts.export_demo import TARGET, build_snapshot, render
 
@@ -15,10 +15,21 @@ def client(monkeypatch):
     return TestClient(app)
 
 
-def test_health_reports_demo_mode(client, monkeypatch):
-    assert client.get("/api/health").json()["demoMode"] is True
-    monkeypatch.delenv("DEMO_MODE")
-    assert client.get("/api/health").json()["demoMode"] is False
+@pytest.mark.parametrize(("value", "demo"), [(None, True), ("", True), ("1", True), ("off", True), ("0", False)])
+def test_demo_is_the_default_and_live_mode_needs_an_explicit_zero(monkeypatch, value, demo):
+    if value is None:
+        monkeypatch.delenv("DEMO_MODE", raising=False)
+    else:
+        monkeypatch.setenv("DEMO_MODE", value)
+    assert TestClient(app).get("/api/health").json()["demoMode"] is demo
+
+
+@pytest.mark.parametrize(("value", "warned"), [("1", False), ("0", True)])
+def test_live_mode_warns_at_startup(monkeypatch, caplog, value, warned):
+    monkeypatch.setenv("DEMO_MODE", value)
+    with TestClient(app):
+        pass
+    assert (LIVE_WARNING in caplog.messages) is warned
 
 
 @pytest.mark.parametrize("query", load_demo_data()["queries"])

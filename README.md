@@ -18,10 +18,10 @@
 
 ## Быстрый старт: демо
 
-Демо не обращается ни к одной площадке. Нужен Docker:
+По умолчанию включён демо-режим: он не обращается ни к одной площадке. Нужен Docker:
 
 ```bash
-DEMO_MODE=1 docker compose up --build        # PowerShell: $env:DEMO_MODE=1; docker compose up --build
+docker compose up --build
 ```
 
 Интерфейс: http://localhost:3000, Swagger: http://localhost:8000/docs.
@@ -40,8 +40,13 @@ npm run demo            # статичное демо; `npm run build:demo` со
 
 ## Живой режим
 
+> **Внимание.** В живом режиме сервис отправляет запросы сторонним сайтам. Прежде чем включать его, проверьте,
+> что правила этих площадок разрешают автоматический сбор данных: разрешения в `robots.txt` для этого мало.
+
+Включается только явным значением `DEMO_MODE=0` (любое другое оставляет демо):
+
 ```bash
-docker compose up --build                    # DEMO_MODE по умолчанию 0
+DEMO_MODE=0 docker compose up --build        # PowerShell: $env:DEMO_MODE=0; docker compose up --build
 ```
 
 Живой режим принимает отказ площадки как окончательный ответ, поэтому **многие источники будут
@@ -57,7 +62,7 @@ uvicorn app.main:app --host 127.0.0.1 --port 8000
 cd frontend && npm ci && npm run dev
 ```
 
-Переменная `DEMO_MODE=1` включает демо и при таком запуске.
+При таком запуске тоже действует демо; для живого режима задайте backend `DEMO_MODE=0`.
 
 ## Что делает сервис
 
@@ -195,10 +200,11 @@ CI дополнительно собирает оба образа, подним
 Ozon, Yandex Market and other Russian online shops, normalizes the offers, ranks them with hand-written
 heuristics and groups them by source. Stack: FastAPI, httpx, React, Vite, Docker Compose.
 
-Try it without touching any external site: `DEMO_MODE=1 docker compose up --build`, or
+Try it without touching any external site: `docker compose up --build` (demo mode is the default), or
 `cd frontend && npm ci && npm run demo`. All demo products, prices and sellers are invented.
 
-Live mode uses a plain HTTP client with an honest User-Agent, obeys robots.txt, keeps a moderate request rate
+Live mode is opt-in (`DEMO_MODE=0`); check that the rules of the sites allow automated access first.
+It uses a plain HTTP client with an honest User-Agent, obeys robots.txt, keeps a moderate request rate
 and treats a refusal as final, so many sources are reported as `blocked`. In a check on 2026-11-30 Wildberries
 answered HTTP 498, Ozon's robots.txt disallowed the page and Yandex Market returned a page with offers; shops
 were not checked. The evasion techniques written during the hackathon were removed from the current code.
