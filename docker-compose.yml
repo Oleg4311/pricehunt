@@ -8,8 +8,9 @@ services:
       - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
     environment:
       - PYTHONUNBUFFERED=1
-      # 1 = synthetic offers, no requests to any external site
-      - DEMO_MODE=${DEMO_MODE:-0}
+      # Demo by default (synthetic offers, no external requests). DEMO_MODE=0 enables live search:
+      # check the rules of the sites first.
+      - DEMO_MODE=${DEMO_MODE:-1}
     networks:
       - tenderhack_net
     healthcheck:
