@@ -14,14 +14,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-# Python-пакеты
-COPY requirements.runtime.txt .
+# Python-пакеты (браузер не скачивается: используется системный chromium)
+COPY requirements.txt .
 RUN pip install --no-cache-dir --timeout 300 --retries 5 \
-    -r requirements.runtime.txt
+    -r requirements.txt
 
-# Playwright Python-пакет (без скачивания браузера — используем системный chromium)
-ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
-RUN pip install --no-cache-dir --timeout 300 playwright==1.49.1
 
 # Путь к системному Chromium для Playwright
 ENV PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium

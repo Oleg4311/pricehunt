@@ -13,6 +13,8 @@ TYPO_FIXES = {
     "футболка муж": "мужская футболка",
 }
 
+LATIN_WORDS = frozenset("hp lg msi ssd hdd tv pc dvd usb xl xxl xs".split())
+
 SYNONYMS = {
     "резина": ["шины"],
     "покрышки": ["шины"],
@@ -35,8 +37,9 @@ _CATEGORY_SIGNALS: list[tuple[str, str, int]] = [
     (r"re:\b[rR]\d{2}\b", "tires", 3),
     (r"re:\d{3}/\d{2}", "tires", 4),
     ("всесезонн", "tires", 2),
-    ("зимн.*шин", "tires", 3),
-    ("летн.*шин", "tires", 3),
+    ("автошин", "tires", 3),
+    (r"re:\bзимн.*\bшин", "tires", 3),
+    (r"re:\bлетн.*\bшин", "tires", 3),
     # ── Office / Electronics (strong) ─────────────────────────────────────────
     ("ноутбук", "office", 4),
     ("нотбук", "office", 4),
@@ -91,7 +94,6 @@ _CATEGORY_SIGNALS: list[tuple[str, str, int]] = [
     ("колготк", "clothes", 3),
     ("одежд", "clothes", 2),
     ("обувь", "clothes", 3),
-    ("пальто", "clothes", 4),
     ("плащ", "clothes", 3),
     ("шорт", "clothes", 3),
 ]
@@ -108,7 +110,8 @@ def detect_category_from_query(query: str) -> str | None:
         if pattern.startswith("re:"):
             hit = bool(re.search(pattern[3:], q))
         else:
-            hit = pattern in q
+            # A stem must start a word: "шин" is not a tire signal in "машина" or "кувшин".
+            hit = bool(re.search(rf"\b{re.escape(pattern)}", q))
         if hit:
             scores[cat] = scores.get(cat, 0) + weight
     if not scores:
@@ -127,16 +130,20 @@ def normalize_query(query: str, category: str = "") -> str:
     # Russian-typed-with-English-layout produces consonant-heavy strings (htpbyf, ibys).
     # Note: 'i' is excluded from the vowel check because Russian й/ш/и keys map to i in English layout.
     if not has_cyrillic and re.fullmatch(r"[a-z0-9/\- .]+", text):
+        words = re.findall(r"[a-z0-9]+", text)
+        # Tokens with digits ("r16") and known vowel-free names ("hp", "ssd") stay as typed.
+        has_latin_name = any(w in LATIN_WORDS or any(c.isdigit() for c in w) for w in words)
         pure_letters = re.sub(r"[^a-z]", "", text)
         english_vowels = sum(1 for c in pure_letters if c in "aeou")
-        if english_vowels == 0 and pure_letters:
+        if english_vowels == 0 and pure_letters and not has_latin_name:
             laid = text.translate(RU_LAYOUT)
             if any("а" <= c <= "я" for c in laid):
                 text = laid
     text = re.sub(r"[^\wа-яё/.\- ]+", " ", text, flags=re.I)
     text = re.sub(r"\s+", " ", text).strip()
     for bad, good in TYPO_FIXES.items():
-        text = text.replace(bad, good)
+        # Whole words only: "футболка муж" must not match inside "футболка мужская".
+        text = re.sub(rf"\b{re.escape(bad)}\b", good, text)
     text = normalize_tire_size(text)
     return text
 
@@ -183,8 +190,8 @@ def _clothes_variants(query: str) -> list[str]:
     sizes = re.findall(r"\b(?:xs|s|m|l|xl|xxl|\d{2})\b", query, re.I)
     found_colors = [c for c in colors if c in query]
     variants = []
-    if "муж" in query and "мужская" not in query:
-        variants.append(query.replace("муж", "мужская"))
+    if re.search(r"\bмуж\b", query):
+        variants.append(re.sub(r"\bмуж\b", "мужская", query))
     if found_colors:
         variants.append(query.replace(found_colors[0], "").strip())
     if sizes:

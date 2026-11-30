@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 
+from app.demo.source import demo_mode
 from app.parsers.service import parsers_health
 from app.parsers.service import search_products
 
@@ -8,7 +9,7 @@ router = APIRouter()
 
 @router.get("/health")
 async def health():
-    return {"status": "ok", "service": "TenderHack Price Search API"}
+    return {"status": "ok", "service": "TenderHack Price Search API", "demoMode": demo_mode()}
 
 
 @router.get("/parsers/health")

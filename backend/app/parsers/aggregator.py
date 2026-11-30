@@ -576,7 +576,7 @@ class AggregatorParser:
                 debug["yandex_offers_count"] += 1
 
     def _dump_raw_offers(self, *, query: str, page: int, payload: list[dict[str, Any]], debug: dict[str, Any]) -> None:
-        if os.getenv("PRICE_RU_DUMP_RAW_OFFERS", "1").strip().lower() in {"0", "false", "no"}:
+        if os.getenv("PRICE_RU_DUMP_RAW_OFFERS", "0").strip().lower() not in {"1", "true", "yes"}:
             return
         try:
             dump_dir = os.getenv("PRICE_RU_DUMP_DIR", tempfile.gettempdir())

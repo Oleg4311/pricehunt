@@ -19,3 +19,15 @@
 .bgGrid { display: none; }
 .heroTag { display: none; }
 .heroAccent { color: #003087; }
+
+.demoBanner {
+  margin: 16px auto 0;
+  max-width: 720px;
+  padding: 10px 16px;
+  border: 1px solid #d97706;
+  border-radius: 10px;
+  background: #fff7e6;
+  color: #7c3f00;
+  font-size: 14px;
+  text-align: center;
+}
