@@ -304,13 +304,13 @@ def relevance_breakdown(query: str, item: "ProductItem") -> dict[str, Any]:
 
 
 def detect_blocked_page(html: str = "", status_code: int = 200) -> bool:
-    if status_code in {401, 403, 407, 418, 429, 451, 503}:
+    if status_code in {401, 403, 407, 418, 429, 451, 498, 503}:
         return True
-    text = (html or "").lower()
+    # A shop page that merely loads a captcha script is not a refusal.
+    text = re.sub(r"(?is)<(script|style)\b.*?</\1\s*>", " ", html or "").lower()
     markers = (
-        "captcha", "капча", "доступ ограничен", "access denied", "forbidden",
-        "too many requests", "robot check", "antibot", "подтвердите, что вы не робот",
-        "enable javascript", "vpn", "challenge",
+        "captcha", "капча", "доступ ограничен", "access denied",
+        "too many requests", "robot check", "подтвердите, что вы не робот",
     )
     return any(marker in text for marker in markers)
 

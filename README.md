@@ -44,15 +44,14 @@ npm run demo            # статичное демо; `npm run build:demo` со
 docker compose up --build                    # DEMO_MODE по умолчанию 0
 ```
 
-Настройки перечислены в [.env.example](.env.example). Прежде чем включать живой режим, прочитайте
-[«Ограничения»](#ограничения): площадки закрывают автоматический доступ, а их правила это обычно запрещают.
+Живой режим принимает отказ площадки как окончательный ответ, поэтому **многие источники будут
+`blocked`**. Настройки перечислены в [.env.example](.env.example); прочитайте [«Ограничения»](#ограничения).
 
 Без Docker (Python 3.12):
 
 ```bash
 cd backend
 pip install -r requirements.txt
-playwright install chromium
 uvicorn app.main:app --host 127.0.0.1 --port 8000
 # во втором терминале
 cd frontend && npm ci && npm run dev
@@ -65,11 +64,21 @@ cd frontend && npm ci && npm run dev
 - Нормализует запрос: раскладка клавиатуры, частые опечатки, размеры шин (`205 55 r16` → `205/55 R16`), синонимы.
 - Определяет категорию по ключевым словам.
 - Параллельно опрашивает четыре группы источников; сбой одной не останавливает остальные.
-- Дополняет группы предложениями агрегатора price.ru по названию магазина.
-- Разбирает JSON-ответы, HTML, JSON-LD, microdata и встроенный в страницу JSON.
+- Читает обычные страницы поиска и товаров: JSON-LD, microdata, встроенный в страницу JSON, HTML.
 - Считает релевантность (совпадение слов и чисел, символьные триграммы) и полноту карточки.
 - Собирает блок «Рекомендуемые» по эвристической оценке из цены, текстового сходства и ключевых слов.
   Это набор формул с фиксированными правилами, обучаемой модели нет.
+
+## Как сервис обращается к сайтам
+
+- Обычный HTTP-клиент (httpx), без браузера. User-Agent: `PriceHunt/2.0 (educational price search prototype)`.
+- Перед страницей читается `robots.txt` сайта; запрещённые пути не запрашиваются (поддержаны `*`, `$`
+  и `Crawl-delay`). Если `robots.txt` недоступен из-за ошибки сервера или сети, сайт не опрашивается.
+- Запросы к одному сайту начинаются не чаще раза в 2 секунды (или реже, по `Crawl-delay`).
+- Отказ (HTTP 401, 403, 407, 418, 429, 451, 498, 503, запрет в `robots.txt`, страница с капчей) даёт статус
+  `blocked`. Повторов и обходных путей нет; отказавший по HTTP или капчей сайт не опрашивается 10 минут.
+- Маркетплейс получает один запрос страницы поиска (плюс `robots.txt` и перенаправления).
+- Внутренние API сайтов и мобильных приложений не используются.
 
 ## Архитектура
 
@@ -79,14 +88,12 @@ React + Vite (Nginx :3000)
         ▼
 FastAPI :8000
         │
-app/parsers/service.py ── оркестрация, кэш последнего удачного ответа в памяти
-        ├── wildberries.py ─┐
-        ├── ozon.py         ├── http_client.py (curl_cffi / httpx), browser.py (Playwright)
-        ├── yandex_market.py│   extractors.py (JSON-LD, HTML, встроенный JSON)
-        ├── runet.py ───────┘
-        ├── aggregator.py        price.ru, один проход на поисковый запрос
+app/parsers/service.py ── оркестрация
+        ├── marketplaces.py  Wildberries, Ozon, Яндекс Маркет
+        ├── runet.py         интернет-магазины по категориям
+        │       └── http_client.py (httpx), robots.py, extractors.py
         ├── query_normalizer.py  common.py (модель товара, релевантность)  ml_ranker.py
-        └── app/demo/            вымышленные предложения для DEMO_MODE
+        └── app/demo/        вымышленные предложения для DEMO_MODE
 ```
 
 Базы данных и авторизации нет.
@@ -110,8 +117,7 @@ app/parsers/service.py ── оркестрация, кэш последнег�
 
 Ответ поиска: `groups` (по источникам: `status`, `count`, `errorReason`, `diagnostics`, `items`),
 `recommended`, `summary`, `normalizedQuery`, `expandedQueries`, `demoMode`.
-Статусы: `ok`, `empty`, `blocked`, `error`, `skipped`. Если прямой парсер не дал результата, а price.ru дал,
-статус группы `ok`, а исходный сохранён в `diagnostics.directStatus`.
+Статусы: `ok`, `empty`, `blocked` (сайт отказал), `error`, `skipped`.
 
 ## Команда
 
@@ -141,13 +147,15 @@ CI дополнительно собирает оба образа, подним
 
 После хакатона:
 
-- прокси читается из окружения, а не из файла compose; пароль прокси больше не пишется в лог;
+- **убрано всё, что маскировало автоматизацию или обходило защиту**: подмена признаков браузера, имитация
+  TLS и User-Agent, ротация прокси, повторы после блокировки, браузерный сбор через Playwright, внутренние API
+  сторонних сайтов и приложений, дополнение выдачи через API price.ru, настройки прокси, заметки с разбором
+  чужих приложений; вместо этого добавлены честный User-Agent, `robots.txt`, паузы и статус `blocked`;
+- кэш, подменявший отказ источника старыми результатами, удалён;
 - исправлен разбор цен с копейками («1299.00» превращалось в 129900);
 - цена и рейтинг больше не берутся из первого попавшегося на странице числа;
 - исправлены нормализация запросов («205/55 r16», «hp», «футболка мужская»), ложное определение шин
   по слову «машина», разбор вложенной цены, признак «нет в наличии», список `offers` в JSON-LD;
-- price.ru опрашивается один раз на поиск вместо четырёх одинаковых проходов; запись его сырых ответов
-  на диск выключена по умолчанию;
 - добавлены демо-режим, статичное демо, проверка ссылок в интерфейсе, тесты и CI;
 - удалены неиспользуемые модули (краулер, индекс SQLite, старые NLP- и ML-модули, заготовки агрегаторов),
   настройки неиспользуемого SearXNG, функция OCR капчи (нигде не вызывалась) и случайные файлы;
@@ -155,25 +163,27 @@ CI дополнительно собирает оба образа, подним
 
 ## Ограничения
 
-**Живой сбор данных ненадёжен.** Проверка после хакатона состояла из двух одиночных запросов без прокси
-с одной машины (29.11.2026): поиск price.ru ответил 15 позициями с ценами (среди них не оказалось магазинов,
-распознанных как Wildberries, Ozon или Яндекс Маркет), поисковый API Wildberries вернул HTTP 403.
-Полный живой поиск, Playwright, Ozon, Яндекс Маркет и магазины Рунета после хакатона **не проверялись**.
-Структуры ответов площадок меняются; тесты на синтетических данных этого не обнаружат.
+**Живой режим даёт мало данных, и это ожидаемо.** Проверка 30.11.2026, по одному поиску «ноутбук» на
+маркетплейс, 6 запросов без прокси с одной машины:
 
-**Обход защиты от ботов.** Написанный на хакатоне код маскирует автоматизацию: подменяет признаки браузера,
-TLS-профиль и User-Agent (в том числе под мобильные приложения), ротирует прокси. Это может нарушать
-правила площадок. После хакатона эти механизмы не развивались; использовать живой режим без разрешения
-владельцев сайтов не следует. Решения капч в приложении нет.
+| Источник | Результат |
+|---|---|
+| Wildberries | `blocked`: HTTP 498 |
+| Ozon | `blocked`: запрет в `robots.txt` |
+| Яндекс Маркет | `ok`: разобраны 3 позиции (точность цен и названий не сверялась с сайтом) |
+
+Магазины Рунета и работа живого режима в Docker не проверялись. Страницы, которые заполняются скриптами,
+без браузера дадут `empty`. Разрешение в `robots.txt` не означает, что правила сайта допускают сбор данных:
+перед использованием живого режима это нужно проверить. Структуры страниц меняются; тесты на синтетических
+данных этого не обнаружат.
 
 **Прочее:**
 
 - Нет авторизации и ограничения частоты запросов; CORS открыт для всех источников. Не выставляйте API в интернет.
-- Один живой поиск порождает много исходящих запросов и может длиться десятки секунд (общий таймаут 85 с).
-- Кэш удачных ответов живёт в памяти без срока годности и ограничения размера; после сбоя источника
-  могут вернуться устаревшие цены (`diagnostics.cacheHit`).
-- Регион влияет на Wildberries и Яндекс Маркет только для части городов; price.ru всегда опрашивается с `region_id=1`.
-- Признак блокировки определяется по словам на странице и может срабатывать ложно.
+- Живой поиск может длиться десятки секунд из-за пауз между запросами (общий таймаут 85 с); при нехватке
+  времени часть магазинов останется непрочитанной.
+- Регион передаётся только Яндекс Маркету и только для части городов.
+- Страница с капчей распознаётся по словам в тексте; возможны ложные `blocked`.
 - Веса «Рекомендуемых» не нормированы: для запросов из одного-двух слов сумма больше 1, а вес ключевых слов нулевой.
   Расстояние до продавца не вычисляется. Качество ранжирования не измерялось.
 - Интерфейс загружает шрифты с Google Fonts.
@@ -183,13 +193,15 @@ TLS-профиль и User-Agent (в том числе под мобильные
 
 **PriceHunt** is a Tender Hack Saint Petersburg 2026 project: it searches for product prices on Wildberries,
 Ozon, Yandex Market and other Russian online shops, normalizes the offers, ranks them with hand-written
-heuristics and groups them by source. Stack: FastAPI, curl_cffi/httpx, Playwright, React, Vite, Docker Compose.
+heuristics and groups them by source. Stack: FastAPI, httpx, React, Vite, Docker Compose.
 
 Try it without touching any external site: `DEMO_MODE=1 docker compose up --build`, or
 `cd frontend && npm ci && npm run demo`. All demo products, prices and sellers are invented.
 
-Live scraping is unreliable and was barely re-verified after the hackathon (price.ru answered one request,
-the Wildberries search API returned 403). The hackathon code contains anti-bot evasion that may violate the
-terms of the sites; do not use live mode without permission. Post-hackathon fixes, tests, CI and demo mode
-were made later. Team contributions are visible in the commit history; the repository owner,
+Live mode uses a plain HTTP client with an honest User-Agent, obeys robots.txt, keeps a moderate request rate
+and treats a refusal as final, so many sources are reported as `blocked`. In a check on 2026-11-30 Wildberries
+answered HTTP 498, Ozon's robots.txt disallowed the page and Yandex Market returned a page with offers; shops
+were not checked. The evasion techniques written during the hackathon were removed from the current code.
+Post-hackathon changes were made later. Team contributions are visible in the commit history; the
+repository owner,
 Oleg4311, is a full-stack developer. No license has been chosen.
