@@ -1,6 +1,5 @@
 import asyncio
 import logging
-import random
 import re
 from urllib.parse import quote_plus, urlparse
 from xml.etree import ElementTree
@@ -159,7 +158,7 @@ class RunetParser:
             ]
             chunks = await asyncio.gather(*tasks, return_exceptions=True)
         items: list[ProductItem] = []
-        for host, chunk in zip(hosts, chunks):
+        for host, chunk in zip(hosts, chunks, strict=True):
             if isinstance(chunk, list):
                 logger.info("[runet] host=%s found=%d", host, len(chunk))
                 items.extend(chunk)
@@ -426,10 +425,10 @@ class RunetParser:
         text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html or " ")).strip()
         lower = text.lower()
         if not item.availability:
-            if any(marker in lower for marker in ("в наличии", "есть в наличии", "доступно", "на складе")):
-                item.availability = "in_stock"
-            elif any(marker in lower for marker in ("нет в наличии", "под заказ", "ожидается")):
+            if any(marker in lower for marker in ("нет в наличии", "под заказ", "ожидается")):
                 item.availability = "limited_or_out_of_stock"
+            elif any(marker in lower for marker in ("в наличии", "доступно", "на складе")):
+                item.availability = "in_stock"
         if not item.deliveryInfo:
             delivery = re.search(r"(доставк[а-яё\s]{0,30}(?:сегодня|завтра|от\s+\d+|[0-9]+\s*дн)[^.!?]{0,120})", text, re.I)
             if delivery:

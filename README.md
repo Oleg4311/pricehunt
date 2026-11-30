@@ -1,397 +1,195 @@
-# PriceHunt TenderHack 2026
+# PriceHunt: поиск цен в открытых источниках
 
-Интеллектуальный runtime-сервис поиска цен в открытых источниках для Tender Hack SPB 2026.
+Проект хакатона **Tender Hack, Санкт-Петербург, 2026** (по истории коммитов: 22–24 мая 2026).
+По запросу, категории и региону сервис собирает предложения из Wildberries, Ozon, Яндекс Маркета и
+интернет-магазинов Рунета, приводит их к одному формату, ранжирует и показывает по источникам.
 
-Проект ищет товары по запросу, категории и региону, собирает данные из Wildberries, Ozon, Яндекс Маркета и открытых сайтов Рунета, нормализует результат и отдаёт единый JSON для frontend.
+[![CI](https://github.com/Oleg4311/tenderhack_spb_2026/actions/workflows/ci.yml/badge.svg)](https://github.com/Oleg4311/tenderhack_spb_2026/actions/workflows/ci.yml)
 
-## Что Реализовано
+![Демо-режим: результаты поиска на вымышленных данных](docs/screenshots/results-tires.png)
 
-- Runtime-парсинг без БД, авторизации и постоянного кэша.
-- Источники:
-  - Wildberries
-  - Ozon
-  - Яндекс Маркет
-  - Рунет-пул по категориям
-- Категории:
-  - `clothes`
-  - `tires`
-  - `office`
-- Pipeline:
-  - нормализация запроса;
-  - расширение синонимами;
-  - параллельный запуск источников;
-  - HTTP/API/HTML parsing;
-  - JSON-LD, microdata, embedded JSON;
-  - Playwright fallback;
-  - XHR/fetch JSON capture;
-  - detail-page enrichment;
-  - sitemap fallback для Рунета;
-  - grouped response.
+> На скриншотах демо-режим: все товары, цены, продавцы и отзывы вымышлены.
 
-## Архитектура
+## Задача
 
-```text
-frontend React/Nginx :3000
-        |
-        | /api/*
-        v
-backend FastAPI :8000
-        |
-        v
-backend/app/parsers/
-  common.py             models, scoring, utilities
-  http_client.py        httpx client, retry, proxy, rate limit
-  browser.py            Playwright fallback + XHR capture
-  extractors.py         JSON-LD/microdata/HTML/geo extraction
-  query_normalizer.py   typo/layout/synonym/tire normalization
-  wildberries.py
-  ozon.py
-  yandex_market.py
-  runet.py
-  service.py            orchestrator
-```
+Поиск цен на товары в открытых источниках без внешних поисковых API. Категории: одежда (`clothes`),
+шины (`tires`), офисная техника и товары (`office`). В подвале интерфейса команды указаны
+«Портал Поставщиков» и «ДИТ Москвы». Текста постановки задачи в репозитории нет.
 
-## Запуск Через Docker
+## Быстрый старт: демо
+
+Демо не обращается ни к одной площадке. Нужен Docker:
 
 ```bash
-docker compose up --build
+DEMO_MODE=1 docker compose up --build        # PowerShell: $env:DEMO_MODE=1; docker compose up --build
 ```
 
-После запуска:
+Интерфейс: http://localhost:3000, Swagger: http://localhost:8000/docs.
 
-| Сервис         | URL                                      |
-| -------------- | ---------------------------------------- |
-| Frontend       | http://localhost:3000                    |
-| Backend API    | http://localhost:8000                    |
-| Swagger        | http://localhost:8000/docs               |
-| Health         | http://localhost:8000/api/health         |
-| Parsers health | http://localhost:8000/api/parsers/health |
-| Parsers smoke  | http://localhost:8000/api/parsers/smoke  |
-
-Если Docker показывает старые volumes/containers:
+Только интерфейс, без backend и Docker (Node.js 22):
 
 ```bash
-docker compose down -v --remove-orphans
-docker compose up --build
+cd frontend
+npm ci
+npm run demo            # статичное демо; `npm run build:demo` собирает его в dist/
 ```
 
-## Почему Docker Может Долго Собираться
+В демо отвечают четыре запроса: «шины 205/55 R16», «ноутбук», «лазерный принтер», «куртка зимняя мужская».
+Статичное демо читает снимок ответов backend (`frontend/src/demo/responses.json`), который создаётся
+командой `python -m scripts.export_demo`; CI проверяет, что снимок не устарел.
 
-Обычный `backend/Dockerfile` теперь использует лёгкий `python:3.12-slim`, `requirements.runtime.txt` и не скачивает Chromium. Это быстрый режим для демо и разработки: HTTP/API/HTML/JSON-LD/sitemap парсеры работают, а Playwright fallback будет пропущен, если браузер недоступен в контейнере.
-
-Полный browser-режим лежит отдельно:
+## Живой режим
 
 ```bash
-docker compose build backend --build-arg BUILDKIT_INLINE_CACHE=1
+docker compose up --build                    # DEMO_MODE по умолчанию 0
 ```
 
-Если нужен Chromium внутри backend-контейнера, используйте `backend/Dockerfile.playwright`. Он основан на `mcr.microsoft.com/playwright/python`, но этот base image очень большой: один слой около 700+ MB. На медленном канале первый pull может занимать 5-15 минут. После кеширования повторные сборки быстрее.
+Настройки перечислены в [.env.example](.env.example). Прежде чем включать живой режим, прочитайте
+[«Ограничения»](#ограничения): площадки закрывают автоматический доступ, а их правила это обычно запрещают.
 
-Для переключения compose на полный browser-режим поменяйте в `docker-compose.yml`:
-
-```yaml
-dockerfile: Dockerfile.playwright
-```
-
-Если `pip install` всё равно долгий, проверьте, что compose использует `backend/Dockerfile`, а не `Dockerfile.playwright`. Быстрый runtime-файл не ставит `pymorphy3`, `trafilatura`, `rapidfuzz`, `playwright` и legacy crawler-зависимости.
-
-## Переменные Окружения
-
-Поддерживаются легальные прокси для HTTP и Playwright:
-
-```env
-PROXY_URL=http://user:pass@host:port
-PROXY_LIST=http://user:pass@host1:port,http://user:pass@host2:port
-BROWSER_CONCURRENCY=2
-```
-
-В `docker-compose.yml` уже проброшены:
-
-```yaml
-PROXY_URL
-PROXY_LIST
-```
-
-`BROWSER_CONCURRENCY` можно добавить при необходимости.
-
-## API
-
-### POST `/api/search`
-
-Request:
-
-```json
-{
-  "query": "шины 205 55 r16",
-  "category": "tires",
-  "region": "Москва",
-  "limit": 10
-}
-```
-
-Response:
-
-```json
-{
-  "query": "шины 205 55 r16",
-  "normalizedQuery": "шины 205/55 R16",
-  "expandedQueries": [],
-  "region": "Москва",
-  "category": "tires",
-  "groups": {
-    "wildberries": {
-      "status": "ok",
-      "count": 3,
-      "errorReason": "",
-      "diagnostics": {},
-      "items": []
-    },
-    "ozon": {
-      "status": "blocked",
-      "count": 0,
-      "errorReason": "Ozon anti-bot or CAPTCHA",
-      "diagnostics": {},
-      "items": []
-    },
-    "yandex_market": {},
-    "runet": {}
-  },
-  "summary": {
-    "totalFound": 0,
-    "minPrice": 0,
-    "maxPrice": 0,
-    "sourcesUsed": []
-  }
-}
-```
-
-Статусы источников:
-
-- `ok` - товары найдены;
-- `empty` - источник доступен, но товары не извлечены;
-- `blocked` - источник ограничил доступ/CAPTCHA/anti-bot;
-- `error` - ошибка или timeout источника.
-
-### GET `/api/parsers/health`
-
-Показывает состояние последнего запуска:
-
-```json
-{
-  "sources": [
-    {
-      "source": "wildberries",
-      "status": "ok",
-      "lastError": "",
-      "lastLatencyMs": 1200,
-      "lastItemsCount": 10
-    }
-  ]
-}
-```
-
-### GET `/api/parsers/smoke`
-
-Короткая live-проверка источников с `limit=2`:
-
-```bash
-curl "http://localhost:8000/api/parsers/smoke?q=шины%20205%2055%20r16&category=tires&region=Москва"
-```
-
-## Формат Товара
-
-Каждый item возвращается в единой структуре:
-
-```json
-{
-  "source": "wildberries",
-  "sourceType": "marketplace",
-  "realSourceHost": "wildberries.ru",
-  "title": "",
-  "brand": "",
-  "model": "",
-  "sku": "",
-  "productId": "",
-  "category": "",
-  "breadcrumbs": [],
-  "price": 0,
-  "oldPrice": 0,
-  "discountPercent": 0,
-  "currency": "RUB",
-  "availability": "",
-  "seller": "",
-  "rating": 0,
-  "reviewsCount": 0,
-  "images": [],
-  "mainImage": "",
-  "url": "",
-  "characteristics": {},
-  "description": "",
-  "deliveryInfo": "",
-  "region": "Москва",
-  "geo": {
-    "requestedRegion": "Москва",
-    "detectedRegion": "",
-    "city": "",
-    "deliveryRegion": "",
-    "storeAddress": "",
-    "pickupAddress": "",
-    "warehouse": "",
-    "latitude": null,
-    "longitude": null
-  },
-  "relevanceScore": 0,
-  "relevanceDetails": {},
-  "completenessScore": 0,
-  "collectedAt": ""
-}
-```
-
-`characteristics` не фиксируется жёсткой схемой. Для каждого товара возвращается тот набор характеристик, который удалось извлечь именно из его карточки/JSON/detail page.
-
-## Источники И Fallback
-
-### Wildberries
-
-- public search endpoints `search.wb.ru`;
-- nmId/productId extraction;
-- card/detail endpoint;
-- basket `card.json`;
-- image URL generation;
-- Playwright fallback.
-
-### Ozon
-
-- composer/page JSON попытки;
-- HTML search;
-- embedded JSON;
-- Playwright rendered HTML;
-- XHR/fetch JSON capture;
-- product links + detail enrichment.
-
-Если Ozon возвращает anti-bot/CAPTCHA и товарные XHR не пойманы, группа получает `status="blocked"`.
-
-### Яндекс Маркет
-
-- HTML search;
-- embedded JSON / initial state;
-- Playwright fallback;
-- XHR/fetch JSON capture;
-- product links + detail enrichment.
-
-Если Маркет ограничивает доступ и товарные XHR не пойманы, группа получает `status="blocked"`.
-
-### Рунет
-
-Пул по категориям:
-
-- tires: `4tochki.ru`, `autoopt.ru`, `shina-guide.ru`, `tyres-auto.ru`
-- office: `foroffice.ru`, `oldi.ru`, `price.ru`, `officemag.ru`
-- clothes: `1click.ru`, `bonprix.ru`, `kari.com`, `sneakerhead.ru`
-
-Fallback:
-
-- host-specific search URL;
-- generic search URL;
-- rendered HTML;
-- product links;
-- detail page;
-- JSON-LD/microdata/embedded JSON;
-- robots.txt sitemap discovery;
-- sitemap.xml / sitemap_index.xml;
-- host-specific enrichment для `4tochki.ru`, `foroffice.ru`, `oldi.ru`, `price.ru`.
-
-## Нормализация Запроса
-
-Локально, без внешних API:
-
-- исправление частых опечаток;
-- нормализация раскладки;
-- удаление мусора;
-- синонимы;
-- нормализация шин.
-
-Примеры:
-
-- `резина` -> `шины`
-- `покрышки` -> `шины`
-- `мфу` -> `многофункциональное устройство`
-- `орг техника` -> `оргтехника`
-- `принтер лазерный` -> `лазерный принтер`
-- `кросовки` -> `кроссовки`
-- `205 55 r16` -> `205/55 R16`
-
-## Релевантность
-
-Внешние LLM и тяжёлые ML-модели не используются.
-
-Локальный скоринг учитывает:
-
-- title;
-- brand/model/sku/productId;
-- breadcrumbs;
-- seller;
-- description;
-- deliveryInfo;
-- все индивидуальные `characteristics`;
-- token match;
-- title boost;
-- char n-gram similarity;
-- числовые совпадения вроде `205/55 R16`.
-
-Дополнительно у товара есть:
-
-- `relevanceScore`;
-- `relevanceDetails`;
-- `completenessScore`.
-
-## Ограничения
-
-Проект не использует:
-
-- БД;
-- постоянный кэш;
-- авторизацию;
-- внешние LLM API;
-- Google/Bing/Yandex Search API;
-- low-code/no-code.
-
-CAPTCHA solving, обход авторизации, чужие cookies/tokens и агрессивный spam scraping не реализованы. Если источник жёстко закрывает доступ, API возвращает `status="blocked"` и diagnostics, а остальные источники продолжают работу.
-
-## Локальный Запуск Без Docker
-
-Backend:
+Без Docker (Python 3.12):
 
 ```bash
 cd backend
 pip install -r requirements.txt
 playwright install chromium
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+uvicorn app.main:app --host 127.0.0.1 --port 8000
+# во втором терминале
+cd frontend && npm ci && npm run dev
 ```
 
-Frontend:
+Переменная `DEMO_MODE=1` включает демо и при таком запуске.
+
+## Что делает сервис
+
+- Нормализует запрос: раскладка клавиатуры, частые опечатки, размеры шин (`205 55 r16` → `205/55 R16`), синонимы.
+- Определяет категорию по ключевым словам.
+- Параллельно опрашивает четыре группы источников; сбой одной не останавливает остальные.
+- Дополняет группы предложениями агрегатора price.ru по названию магазина.
+- Разбирает JSON-ответы, HTML, JSON-LD, microdata и встроенный в страницу JSON.
+- Считает релевантность (совпадение слов и чисел, символьные триграммы) и полноту карточки.
+- Собирает блок «Рекомендуемые» по эвристической оценке из цены, текстового сходства и ключевых слов.
+  Это набор формул с фиксированными правилами, обучаемой модели нет.
+
+## Архитектура
+
+```text
+React + Vite (Nginx :3000)
+        │ /api/*
+        ▼
+FastAPI :8000
+        │
+app/parsers/service.py ── оркестрация, кэш последнего удачного ответа в памяти
+        ├── wildberries.py ─┐
+        ├── ozon.py         ├── http_client.py (curl_cffi / httpx), browser.py (Playwright)
+        ├── yandex_market.py│   extractors.py (JSON-LD, HTML, встроенный JSON)
+        ├── runet.py ───────┘
+        ├── aggregator.py        price.ru, один проход на поисковый запрос
+        ├── query_normalizer.py  common.py (модель товара, релевантность)  ml_ranker.py
+        └── app/demo/            вымышленные предложения для DEMO_MODE
+```
+
+Базы данных и авторизации нет.
+
+| Путь | Содержимое |
+|---|---|
+| `backend/` | API, парсеры, демо-данные, тесты |
+| `frontend/` | интерфейс и тесты утилит |
+| `prototypes/` | самостоятельные скрипты участников команды, приложением не используются |
+| `docs/hackathon/` | материалы времён хакатона (не описывают текущий код) |
+
+### API
+
+| Метод | Назначение |
+|---|---|
+| `POST /api/search` (`query`, `category`, `region`, `limit` 1–30) | поиск; то же через `GET /api/search?q=...` |
+| `GET /api/search/suggest?q=` | подсказки |
+| `GET /api/health` | состояние сервиса и признак `demoMode` |
+| `GET /api/parsers/health` | итог последнего запуска каждого источника |
+| `GET /api/parsers/smoke` | короткий поиск по всем источникам (в живом режиме обращается к площадкам) |
+
+Ответ поиска: `groups` (по источникам: `status`, `count`, `errorReason`, `diagnostics`, `items`),
+`recommended`, `summary`, `normalizedQuery`, `expandedQueries`, `demoMode`.
+Статусы: `ok`, `empty`, `blocked`, `error`, `skipped`. Если прямой парсер не дал результата, а price.ru дал,
+статус группы `ok`, а исходный сохранён в `diagnostics.directStatus`.
+
+## Команда
+
+Вклад каждого виден в [истории коммитов](https://github.com/Oleg4311/tenderhack_spb_2026/commits/hackathon).
+
+| Участник | Что видно в истории |
+|---|---|
+| [Oleg4311](https://github.com/Oleg4311) (Олег), full-stack разработчик | backend, парсеры, интерфейс, Docker |
+| [Vladimir-Plat](https://github.com/Vladimir-Plat) | скрипт сортировки результатов `ml.py` (теперь `prototypes/ml_sorting.py`) |
+| [BabakotUUUUU](https://github.com/BabakotUUUUU) | расширение запросов `RDT-expander` (теперь `prototypes/rdt_expander.py`) |
+| [art7235](https://github.com/art7235) | варианты парсеров с SearXNG в ветке `my-work-branch`; в `main` эти коммиты не вошли |
+
+## Проверки
 
 ```bash
-cd frontend
-npm install
-npm run dev
+cd backend && pip install -r requirements-dev.txt && ruff check app scripts tests && python -m pytest
+cd frontend && npm ci && npm test && npm run build
 ```
 
-## Проверка
+Тесты используют только синтетические данные; внешние соединения в тестах backend запрещены фикстурой.
+CI дополнительно собирает оба образа, поднимает Docker Compose в демо-режиме и выполняет поиск через Nginx.
 
-```bash
-curl -X POST http://localhost:8000/api/search \
-  -H "Content-Type: application/json" \
-  -d '{"query":"шины 205 55 r16","category":"tires","region":"Москва","limit":10}'
+## Хакатон и доработки после него
 
-curl -X POST http://localhost:8000/api/search \
-  -H "Content-Type: application/json" \
-  -d '{"query":"лазерный принтер canon","category":"office","region":"Москва","limit":10}'
+Состояние на конец хакатона отмечено тегом
+[`hackathon`](https://github.com/Oleg4311/tenderhack_spb_2026/tree/hackathon).
 
-curl -X POST http://localhost:8000/api/search \
-  -H "Content-Type: application/json" \
-  -d '{"query":"мужская футболка хлопок","category":"clothes","region":"Москва","limit":10}'
+После хакатона (с помощью [Claude Code](https://claude.com/claude-code)):
 
-curl http://localhost:8000/api/parsers/health
-curl "http://localhost:8000/api/parsers/smoke?q=шапка&category=clothes&region=Москва"
-```
+- прокси читается из окружения, а не из файла compose; пароль прокси больше не пишется в лог;
+- исправлен разбор цен с копейками («1299.00» превращалось в 129900);
+- цена и рейтинг больше не берутся из первого попавшегося на странице числа;
+- исправлены нормализация запросов («205/55 r16», «hp», «футболка мужская»), ложное определение шин
+  по слову «машина», разбор вложенной цены, признак «нет в наличии», список `offers` в JSON-LD;
+- price.ru опрашивается один раз на поиск вместо четырёх одинаковых проходов; запись его сырых ответов
+  на диск выключена по умолчанию;
+- добавлены демо-режим, статичное демо, проверка ссылок в интерфейсе, тесты и CI;
+- удалены неиспользуемые модули (краулер, индекс SQLite, старые NLP- и ML-модули, заготовки агрегаторов),
+  настройки неиспользуемого SearXNG, функция OCR капчи (нигде не вызывалась) и случайные файлы;
+- прототипы и старые документы перенесены в `prototypes/` и `docs/hackathon/`.
+
+## Ограничения
+
+**Живой сбор данных ненадёжен.** Проверка после хакатона состояла из двух одиночных запросов без прокси
+с одной машины (29.11.2026): поиск price.ru ответил 15 позициями с ценами (среди них не оказалось магазинов,
+распознанных как Wildberries, Ozon или Яндекс Маркет), поисковый API Wildberries вернул HTTP 403.
+Полный живой поиск, Playwright, Ozon, Яндекс Маркет и магазины Рунета после хакатона **не проверялись**.
+Структуры ответов площадок меняются; тесты на синтетических данных этого не обнаружат.
+
+**Обход защиты от ботов.** Написанный на хакатоне код маскирует автоматизацию: подменяет признаки браузера,
+TLS-профиль и User-Agent (в том числе под мобильные приложения), ротирует прокси. Это может нарушать
+правила площадок. После хакатона эти механизмы не развивались; использовать живой режим без разрешения
+владельцев сайтов не следует. Решения капч в приложении нет.
+
+**Прочее:**
+
+- Нет авторизации и ограничения частоты запросов; CORS открыт для всех источников. Не выставляйте API в интернет.
+- Один живой поиск порождает много исходящих запросов и может длиться десятки секунд (общий таймаут 85 с).
+- Кэш удачных ответов живёт в памяти без срока годности и ограничения размера; после сбоя источника
+  могут вернуться устаревшие цены (`diagnostics.cacheHit`).
+- Регион влияет на Wildberries и Яндекс Маркет только для части городов; price.ru всегда опрашивается с `region_id=1`.
+- Признак блокировки определяется по словам на странице и может срабатывать ложно.
+- Веса «Рекомендуемых» не нормированы: для запросов из одного-двух слов сумма больше 1, а вес ключевых слов нулевой.
+  Расстояние до продавца не вычисляется. Качество ранжирования не измерялось.
+- Интерфейс загружает шрифты с Google Fonts.
+- Лицензия не выбрана.
+
+## English
+
+**PriceHunt** is a Tender Hack Saint Petersburg 2026 project: it searches for product prices on Wildberries,
+Ozon, Yandex Market and other Russian online shops, normalizes the offers, ranks them with hand-written
+heuristics and groups them by source. Stack: FastAPI, curl_cffi/httpx, Playwright, React, Vite, Docker Compose.
+
+Try it without touching any external site: `DEMO_MODE=1 docker compose up --build`, or
+`cd frontend && npm ci && npm run demo`. All demo products, prices and sellers are invented.
+
+Live scraping is unreliable and was barely re-verified after the hackathon (price.ru answered one request,
+the Wildberries search API returned 403). The hackathon code contains anti-bot evasion that may violate the
+terms of the sites; do not use live mode without permission. Post-hackathon fixes, tests, CI and demo mode
+were made with Claude Code. Team contributions are visible in the commit history; the repository owner,
+Oleg4311, is a full-stack developer. No license has been chosen.

@@ -5,3 +5,6 @@ __pycache__/
 .env
 *.log
 .git/
+tests/
+.pytest_cache/
+.ruff_cache/

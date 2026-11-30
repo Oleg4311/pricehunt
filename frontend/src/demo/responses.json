@@ -1,0 +1,2714 @@
+{
+ "queries": [
+  "шины 205/55 R16",
+  "ноутбук",
+  "лазерный принтер",
+  "куртка зимняя мужская"
+ ],
+ "responses": {
+  "шины 205/55 R16": {
+   "demoMode": true,
+   "demoNotice": "Демо-режим: товары, цены и продавцы вымышлены, запросы к площадкам не выполняются.",
+   "query": "шины 205/55 R16",
+   "normalizedQuery": "шины 205/55 R16",
+   "expandedQueries": [
+    "шины 205/55 R16",
+    "резина 205/55 R16",
+    "покрышки 205/55 R16",
+    "колеса 205/55 R16",
+    "205 55 16 шины",
+    "205-55-r16 покрышки"
+   ],
+   "region": "Москва",
+   "category": "tires",
+   "groups": {
+    "wildberries": {
+     "status": "ok",
+     "count": 2,
+     "errorReason": "",
+     "diagnostics": {
+      "demo": true
+     },
+     "items": [
+      {
+       "source": "wildberries",
+       "sourceType": "marketplace",
+       "realSourceHost": "example.com",
+       "title": "Шины летние Ровный Путь 205/55 R16 (пример)",
+       "brand": "Ровный Путь",
+       "model": "",
+       "sku": "",
+       "productId": "demo-002",
+       "category": "tires",
+       "breadcrumbs": [],
+       "price": 4350,
+       "oldPrice": 0,
+       "discountPercent": 0,
+       "currency": "RUB",
+       "availability": "",
+       "seller": "Демо-продавец 2",
+       "rating": 4.2,
+       "reviewsCount": 12,
+       "images": [],
+       "mainImage": "",
+       "url": "https://example.com/demo/demo-002",
+       "characteristics": {
+        "Размер": "205/55 R16",
+        "Сезон": "лето",
+        "Индекс скорости": "H"
+       },
+       "description": "",
+       "deliveryInfo": "",
+       "region": "Москва",
+       "geo": {
+        "requestedRegion": "Москва",
+        "detectedRegion": "",
+        "city": "Москва",
+        "deliveryRegion": "Москва",
+        "storeAddress": "",
+        "pickupAddress": "",
+        "warehouse": "",
+        "latitude": null,
+        "longitude": null
+       },
+       "relevanceScore": 0.8645,
+       "relevanceDetails": {
+        "matchedTokens": [
+         "шины",
+         "205/55",
+         "r16"
+        ],
+        "missingTokens": [],
+        "characteristicsUsed": 3,
+        "textFieldsUsed": [
+         "title",
+         "brand",
+         "seller",
+         "characteristics"
+        ]
+       },
+       "completenessScore": 0.75,
+       "collectedAt": "2026-01-01T00:00:00+00:00",
+       "old_price": 0,
+       "image_url": "",
+       "product_url": "https://example.com/demo/demo-002",
+       "reviews_count": 12,
+       "relevance_score": 0.8645,
+       "completeness_score": 0.75,
+       "domain": "example.com",
+       "id": "demo-002"
+      },
+      {
+       "source": "wildberries",
+       "sourceType": "marketplace",
+       "realSourceHost": "example.com",
+       "title": "Шины зимние Северный Тракт 205/55 R16 (пример)",
+       "brand": "Северный Тракт",
+       "model": "",
+       "sku": "",
+       "productId": "demo-001",
+       "category": "tires",
+       "breadcrumbs": [],
+       "price": 4890,
+       "oldPrice": 0,
+       "discountPercent": 0,
+       "currency": "RUB",
+       "availability": "in_stock",
+       "seller": "Демо-продавец 1",
+       "rating": 4.6,
+       "reviewsCount": 38,
+       "images": [],
+       "mainImage": "",
+       "url": "https://example.com/demo/demo-001",
+       "characteristics": {
+        "Размер": "205/55 R16",
+        "Сезон": "зима",
+        "Индекс скорости": "H"
+       },
+       "description": "",
+       "deliveryInfo": "",
+       "region": "Москва",
+       "geo": {
+        "requestedRegion": "Москва",
+        "detectedRegion": "",
+        "city": "Москва",
+        "deliveryRegion": "Москва",
+        "storeAddress": "",
+        "pickupAddress": "",
+        "warehouse": "",
+        "latitude": null,
+        "longitude": null
+       },
+       "relevanceScore": 0.8579,
+       "relevanceDetails": {
+        "matchedTokens": [
+         "шины",
+         "205/55",
+         "r16"
+        ],
+        "missingTokens": [],
+        "characteristicsUsed": 3,
+        "textFieldsUsed": [
+         "title",
+         "brand",
+         "seller",
+         "characteristics"
+        ]
+       },
+       "completenessScore": 0.8333,
+       "collectedAt": "2026-01-01T00:00:00+00:00",
+       "old_price": 0,
+       "image_url": "",
+       "product_url": "https://example.com/demo/demo-001",
+       "reviews_count": 38,
+       "relevance_score": 0.8579,
+       "completeness_score": 0.8333,
+       "domain": "example.com",
+       "id": "demo-001"
+      }
+     ]
+    },
+    "ozon": {
+     "status": "blocked",
+     "count": 0,
+     "errorReason": "Демо: пример источника, ограничившего доступ",
+     "diagnostics": {
+      "demo": true
+     },
+     "items": []
+    },
+    "yandex_market": {
+     "status": "ok",
+     "count": 2,
+     "errorReason": "",
+     "diagnostics": {
+      "demo": true
+     },
+     "items": [
+      {
+       "source": "yandex_market",
+       "sourceType": "marketplace",
+       "realSourceHost": "example.com",
+       "title": "Шины зимние Метелица 205/55 R16 шипованные (пример)",
+       "brand": "Метелица",
+       "model": "",
+       "sku": "",
+       "productId": "demo-004",
+       "category": "tires",
+       "breadcrumbs": [],
+       "price": 6240,
+       "oldPrice": 0,
+       "discountPercent": 0,
+       "currency": "RUB",
+       "availability": "",
+       "seller": "Демо-магазин Б",
+       "rating": 4.8,
+       "reviewsCount": 71,
+       "images": [],
+       "mainImage": "",
+       "url": "https://example.com/demo/demo-004",
+       "characteristics": {
+        "Размер": "205/55 R16",
+        "Сезон": "зима",
+        "Индекс скорости": "H"
+       },
+       "description": "",
+       "deliveryInfo": "",
+       "region": "Москва",
+       "geo": {
+        "requestedRegion": "Москва",
+        "detectedRegion": "",
+        "city": "Москва",
+        "deliveryRegion": "Москва",
+        "storeAddress": "",
+        "pickupAddress": "",
+        "warehouse": "",
+        "latitude": null,
+        "longitude": null
+       },
+       "relevanceScore": 0.8651,
+       "relevanceDetails": {
+        "matchedTokens": [
+         "шины",
+         "205/55",
+         "r16"
+        ],
+        "missingTokens": [],
+        "characteristicsUsed": 3,
+        "textFieldsUsed": [
+         "title",
+         "brand",
+         "seller",
+         "characteristics"
+        ]
+       },
+       "completenessScore": 0.75,
+       "collectedAt": "2026-01-01T00:00:00+00:00",
+       "old_price": 0,
+       "image_url": "",
+       "product_url": "https://example.com/demo/demo-004",
+       "reviews_count": 71,
+       "relevance_score": 0.8651,
+       "completeness_score": 0.75,
+       "domain": "example.com",
+       "id": "demo-004"
+      },
+      {
+       "source": "yandex_market",
+       "sourceType": "marketplace",
+       "realSourceHost": "example.com",
+       "title": "Шины всесезонные Ровный Путь 205/55 R16 (пример)",
+       "brand": "Ровный Путь",
+       "model": "",
+       "sku": "",
+       "productId": "demo-003",
+       "category": "tires",
+       "breadcrumbs": [],
+       "price": 5120,
+       "oldPrice": 5700,
+       "discountPercent": 10,
+       "currency": "RUB",
+       "availability": "",
+       "seller": "Демо-магазин А",
+       "rating": 0,
+       "reviewsCount": 0,
+       "images": [],
+       "mainImage": "",
+       "url": "https://example.com/demo/demo-003",
+       "characteristics": {
+        "Размер": "205/55 R16",
+        "Сезон": "всесезонные",
+        "Индекс скорости": "H"
+       },
+       "description": "",
+       "deliveryInfo": "",
+       "region": "Москва",
+       "geo": {
+        "requestedRegion": "Москва",
+        "detectedRegion": "",
+        "city": "Москва",
+        "deliveryRegion": "Москва",
+        "storeAddress": "",
+        "pickupAddress": "",
+        "warehouse": "",
+        "latitude": null,
+        "longitude": null
+       },
+       "relevanceScore": 0.8542,
+       "relevanceDetails": {
+        "matchedTokens": [
+         "шины",
+         "205/55",
+         "r16"
+        ],
+        "missingTokens": [],
+        "characteristicsUsed": 3,
+        "textFieldsUsed": [
+         "title",
+         "brand",
+         "seller",
+         "characteristics"
+        ]
+       },
+       "completenessScore": 0.6667,
+       "collectedAt": "2026-01-01T00:00:00+00:00",
+       "old_price": 5700,
+       "image_url": "",
+       "product_url": "https://example.com/demo/demo-003",
+       "reviews_count": 0,
+       "relevance_score": 0.8542,
+       "completeness_score": 0.6667,
+       "domain": "example.com",
+       "id": "demo-003"
+      }
+     ]
+    },
+    "runet": {
+     "status": "ok",
+     "count": 1,
+     "errorReason": "",
+     "diagnostics": {
+      "demo": true
+     },
+     "items": [
+      {
+       "source": "runet",
+       "sourceType": "runet",
+       "realSourceHost": "example.com",
+       "title": "Шины летние Метелица Спорт 205/55 R16 (пример)",
+       "brand": "Метелица",
+       "model": "",
+       "sku": "",
+       "productId": "demo-005",
+       "category": "tires",
+       "breadcrumbs": [],
+       "price": 5580,
+       "oldPrice": 0,
+       "discountPercent": 0,
+       "currency": "RUB",
+       "availability": "in_stock",
+       "seller": "Демо шинный центр",
+       "rating": 0,
+       "reviewsCount": 0,
+       "images": [],
+       "mainImage": "",
+       "url": "https://example.com/demo/demo-005",
+       "characteristics": {
+        "Размер": "205/55 R16",
+        "Сезон": "лето",
+        "Индекс скорости": "H"
+       },
+       "description": "",
+       "deliveryInfo": "Самовывоз, пример адреса не указан",
+       "region": "Москва",
+       "geo": {
+        "requestedRegion": "Москва",
+        "detectedRegion": "",
+        "city": "Москва",
+        "deliveryRegion": "Москва",
+        "storeAddress": "",
+        "pickupAddress": "",
+        "warehouse": "",
+        "latitude": null,
+        "longitude": null
+       },
+       "relevanceScore": 0.8559,
+       "relevanceDetails": {
+        "matchedTokens": [
+         "шины",
+         "205/55",
+         "r16"
+        ],
+        "missingTokens": [],
+        "characteristicsUsed": 3,
+        "textFieldsUsed": [
+         "title",
+         "brand",
+         "seller",
+         "characteristics"
+        ]
+       },
+       "completenessScore": 0.75,
+       "collectedAt": "2026-01-01T00:00:00+00:00",
+       "old_price": 0,
+       "image_url": "",
+       "product_url": "https://example.com/demo/demo-005",
+       "reviews_count": 0,
+       "relevance_score": 0.8559,
+       "completeness_score": 0.75,
+       "domain": "example.com",
+       "id": "demo-005"
+      }
+     ]
+    }
+   },
+   "recommended": [
+    {
+     "source": "wildberries",
+     "sourceType": "marketplace",
+     "realSourceHost": "example.com",
+     "title": "Шины летние Ровный Путь 205/55 R16 (пример)",
+     "brand": "Ровный Путь",
+     "model": "",
+     "sku": "",
+     "productId": "demo-002",
+     "category": "tires",
+     "breadcrumbs": [],
+     "price": 4350,
+     "oldPrice": 0,
+     "discountPercent": 0,
+     "currency": "RUB",
+     "availability": "",
+     "seller": "Демо-продавец 2",
+     "rating": 4.2,
+     "reviewsCount": 12,
+     "images": [],
+     "mainImage": "",
+     "url": "https://example.com/demo/demo-002",
+     "characteristics": {
+      "Размер": "205/55 R16",
+      "Сезон": "лето",
+      "Индекс скорости": "H"
+     },
+     "description": "",
+     "deliveryInfo": "",
+     "region": "Москва",
+     "geo": {
+      "requestedRegion": "Москва",
+      "detectedRegion": "",
+      "city": "Москва",
+      "deliveryRegion": "Москва",
+      "storeAddress": "",
+      "pickupAddress": "",
+      "warehouse": "",
+      "latitude": null,
+      "longitude": null
+     },
+     "relevanceScore": 0.8645,
+     "relevanceDetails": {
+      "matchedTokens": [
+       "шины",
+       "205/55",
+       "r16"
+      ],
+      "missingTokens": [],
+      "characteristicsUsed": 3,
+      "textFieldsUsed": [
+       "title",
+       "brand",
+       "seller",
+       "characteristics"
+      ]
+     },
+     "completenessScore": 0.75,
+     "collectedAt": "2026-01-01T00:00:00+00:00",
+     "old_price": 0,
+     "image_url": "",
+     "product_url": "https://example.com/demo/demo-002",
+     "reviews_count": 12,
+     "relevance_score": 0.8645,
+     "completeness_score": 0.75,
+     "domain": "example.com",
+     "id": "demo-002",
+     "mlScore": 0.6895
+    },
+    {
+     "source": "wildberries",
+     "sourceType": "marketplace",
+     "realSourceHost": "example.com",
+     "title": "Шины зимние Северный Тракт 205/55 R16 (пример)",
+     "brand": "Северный Тракт",
+     "model": "",
+     "sku": "",
+     "productId": "demo-001",
+     "category": "tires",
+     "breadcrumbs": [],
+     "price": 4890,
+     "oldPrice": 0,
+     "discountPercent": 0,
+     "currency": "RUB",
+     "availability": "in_stock",
+     "seller": "Демо-продавец 1",
+     "rating": 4.6,
+     "reviewsCount": 38,
+     "images": [],
+     "mainImage": "",
+     "url": "https://example.com/demo/demo-001",
+     "characteristics": {
+      "Размер": "205/55 R16",
+      "Сезон": "зима",
+      "Индекс скорости": "H"
+     },
+     "description": "",
+     "deliveryInfo": "",
+     "region": "Москва",
+     "geo": {
+      "requestedRegion": "Москва",
+      "detectedRegion": "",
+      "city": "Москва",
+      "deliveryRegion": "Москва",
+      "storeAddress": "",
+      "pickupAddress": "",
+      "warehouse": "",
+      "latitude": null,
+      "longitude": null
+     },
+     "relevanceScore": 0.8579,
+     "relevanceDetails": {
+      "matchedTokens": [
+       "шины",
+       "205/55",
+       "r16"
+      ],
+      "missingTokens": [],
+      "characteristicsUsed": 3,
+      "textFieldsUsed": [
+       "title",
+       "brand",
+       "seller",
+       "characteristics"
+      ]
+     },
+     "completenessScore": 0.8333,
+     "collectedAt": "2026-01-01T00:00:00+00:00",
+     "old_price": 0,
+     "image_url": "",
+     "product_url": "https://example.com/demo/demo-001",
+     "reviews_count": 38,
+     "relevance_score": 0.8579,
+     "completeness_score": 0.8333,
+     "domain": "example.com",
+     "id": "demo-001",
+     "mlScore": 0.5877
+    },
+    {
+     "source": "yandex_market",
+     "sourceType": "marketplace",
+     "realSourceHost": "example.com",
+     "title": "Шины всесезонные Ровный Путь 205/55 R16 (пример)",
+     "brand": "Ровный Путь",
+     "model": "",
+     "sku": "",
+     "productId": "demo-003",
+     "category": "tires",
+     "breadcrumbs": [],
+     "price": 5120,
+     "oldPrice": 5700,
+     "discountPercent": 10,
+     "currency": "RUB",
+     "availability": "",
+     "seller": "Демо-магазин А",
+     "rating": 0,
+     "reviewsCount": 0,
+     "images": [],
+     "mainImage": "",
+     "url": "https://example.com/demo/demo-003",
+     "characteristics": {
+      "Размер": "205/55 R16",
+      "Сезон": "всесезонные",
+      "Индекс скорости": "H"
+     },
+     "description": "",
+     "deliveryInfo": "",
+     "region": "Москва",
+     "geo": {
+      "requestedRegion": "Москва",
+      "detectedRegion": "",
+      "city": "Москва",
+      "deliveryRegion": "Москва",
+      "storeAddress": "",
+      "pickupAddress": "",
+      "warehouse": "",
+      "latitude": null,
+      "longitude": null
+     },
+     "relevanceScore": 0.8542,
+     "relevanceDetails": {
+      "matchedTokens": [
+       "шины",
+       "205/55",
+       "r16"
+      ],
+      "missingTokens": [],
+      "characteristicsUsed": 3,
+      "textFieldsUsed": [
+       "title",
+       "brand",
+       "seller",
+       "characteristics"
+      ]
+     },
+     "completenessScore": 0.6667,
+     "collectedAt": "2026-01-01T00:00:00+00:00",
+     "old_price": 5700,
+     "image_url": "",
+     "product_url": "https://example.com/demo/demo-003",
+     "reviews_count": 0,
+     "relevance_score": 0.8542,
+     "completeness_score": 0.6667,
+     "domain": "example.com",
+     "id": "demo-003",
+     "mlScore": 0.5479
+    },
+    {
+     "source": "runet",
+     "sourceType": "runet",
+     "realSourceHost": "example.com",
+     "title": "Шины летние Метелица Спорт 205/55 R16 (пример)",
+     "brand": "Метелица",
+     "model": "",
+     "sku": "",
+     "productId": "demo-005",
+     "category": "tires",
+     "breadcrumbs": [],
+     "price": 5580,
+     "oldPrice": 0,
+     "discountPercent": 0,
+     "currency": "RUB",
+     "availability": "in_stock",
+     "seller": "Демо шинный центр",
+     "rating": 0,
+     "reviewsCount": 0,
+     "images": [],
+     "mainImage": "",
+     "url": "https://example.com/demo/demo-005",
+     "characteristics": {
+      "Размер": "205/55 R16",
+      "Сезон": "лето",
+      "Индекс скорости": "H"
+     },
+     "description": "",
+     "deliveryInfo": "Самовывоз, пример адреса не указан",
+     "region": "Москва",
+     "geo": {
+      "requestedRegion": "Москва",
+      "detectedRegion": "",
+      "city": "Москва",
+      "deliveryRegion": "Москва",
+      "storeAddress": "",
+      "pickupAddress": "",
+      "warehouse": "",
+      "latitude": null,
+      "longitude": null
+     },
+     "relevanceScore": 0.8559,
+     "relevanceDetails": {
+      "matchedTokens": [
+       "шины",
+       "205/55",
+       "r16"
+      ],
+      "missingTokens": [],
+      "characteristicsUsed": 3,
+      "textFieldsUsed": [
+       "title",
+       "brand",
+       "seller",
+       "characteristics"
+      ]
+     },
+     "completenessScore": 0.75,
+     "collectedAt": "2026-01-01T00:00:00+00:00",
+     "old_price": 0,
+     "image_url": "",
+     "product_url": "https://example.com/demo/demo-005",
+     "reviews_count": 0,
+     "relevance_score": 0.8559,
+     "completeness_score": 0.75,
+     "domain": "example.com",
+     "id": "demo-005",
+     "mlScore": 0.467
+    },
+    {
+     "source": "yandex_market",
+     "sourceType": "marketplace",
+     "realSourceHost": "example.com",
+     "title": "Шины зимние Метелица 205/55 R16 шипованные (пример)",
+     "brand": "Метелица",
+     "model": "",
+     "sku": "",
+     "productId": "demo-004",
+     "category": "tires",
+     "breadcrumbs": [],
+     "price": 6240,
+     "oldPrice": 0,
+     "discountPercent": 0,
+     "currency": "RUB",
+     "availability": "",
+     "seller": "Демо-магазин Б",
+     "rating": 4.8,
+     "reviewsCount": 71,
+     "images": [],
+     "mainImage": "",
+     "url": "https://example.com/demo/demo-004",
+     "characteristics": {
+      "Размер": "205/55 R16",
+      "Сезон": "зима",
+      "Индекс скорости": "H"
+     },
+     "description": "",
+     "deliveryInfo": "",
+     "region": "Москва",
+     "geo": {
+      "requestedRegion": "Москва",
+      "detectedRegion": "",
+      "city": "Москва",
+      "deliveryRegion": "Москва",
+      "storeAddress": "",
+      "pickupAddress": "",
+      "warehouse": "",
+      "latitude": null,
+      "longitude": null
+     },
+     "relevanceScore": 0.8651,
+     "relevanceDetails": {
+      "matchedTokens": [
+       "шины",
+       "205/55",
+       "r16"
+      ],
+      "missingTokens": [],
+      "characteristicsUsed": 3,
+      "textFieldsUsed": [
+       "title",
+       "brand",
+       "seller",
+       "characteristics"
+      ]
+     },
+     "completenessScore": 0.75,
+     "collectedAt": "2026-01-01T00:00:00+00:00",
+     "old_price": 0,
+     "image_url": "",
+     "product_url": "https://example.com/demo/demo-004",
+     "reviews_count": 71,
+     "relevance_score": 0.8651,
+     "completeness_score": 0.75,
+     "domain": "example.com",
+     "id": "demo-004",
+     "mlScore": 0.3547
+    }
+   ],
+   "summary": {
+    "totalFound": 5,
+    "minPrice": 4350,
+    "maxPrice": 6240,
+    "sourcesUsed": [
+     "wildberries",
+     "yandex_market",
+     "runet"
+    ]
+   }
+  },
+  "ноутбук": {
+   "demoMode": true,
+   "demoNotice": "Демо-режим: товары, цены и продавцы вымышлены, запросы к площадкам не выполняются.",
+   "query": "ноутбук",
+   "normalizedQuery": "ноутбук",
+   "expandedQueries": [
+    "ноутбук"
+   ],
+   "region": "Москва",
+   "category": "office",
+   "groups": {
+    "wildberries": {
+     "status": "ok",
+     "count": 1,
+     "errorReason": "",
+     "diagnostics": {
+      "demo": true
+     },
+     "items": [
+      {
+       "source": "wildberries",
+       "sourceType": "marketplace",
+       "realSourceHost": "example.com",
+       "title": "Ноутбук Квант Лайт 15 8 ГБ (пример)",
+       "brand": "Квант",
+       "model": "",
+       "sku": "",
+       "productId": "demo-006",
+       "category": "office",
+       "breadcrumbs": [],
+       "price": 34990,
+       "oldPrice": 0,
+       "discountPercent": 0,
+       "currency": "RUB",
+       "availability": "",
+       "seller": "Демо-продавец 3",
+       "rating": 4.1,
+       "reviewsCount": 9,
+       "images": [],
+       "mainImage": "",
+       "url": "https://example.com/demo/demo-006",
+       "characteristics": {
+        "Диагональ": "15.6",
+        "Оперативная память": "8 ГБ",
+        "Накопитель": "SSD 512 ГБ"
+       },
+       "description": "",
+       "deliveryInfo": "",
+       "region": "Москва",
+       "geo": {
+        "requestedRegion": "Москва",
+        "detectedRegion": "",
+        "city": "Москва",
+        "deliveryRegion": "Москва",
+        "storeAddress": "",
+        "pickupAddress": "",
+        "warehouse": "",
+        "latitude": null,
+        "longitude": null
+       },
+       "relevanceScore": 0.8327,
+       "relevanceDetails": {
+        "matchedTokens": [
+         "ноутбук"
+        ],
+        "missingTokens": [],
+        "characteristicsUsed": 3,
+        "textFieldsUsed": [
+         "title",
+         "brand",
+         "seller",
+         "characteristics"
+        ]
+       },
+       "completenessScore": 0.75,
+       "collectedAt": "2026-01-01T00:00:00+00:00",
+       "old_price": 0,
+       "image_url": "",
+       "product_url": "https://example.com/demo/demo-006",
+       "reviews_count": 9,
+       "relevance_score": 0.8327,
+       "completeness_score": 0.75,
+       "domain": "example.com",
+       "id": "demo-006"
+      }
+     ]
+    },
+    "ozon": {
+     "status": "ok",
+     "count": 2,
+     "errorReason": "",
+     "diagnostics": {
+      "demo": true
+     },
+     "items": [
+      {
+       "source": "ozon",
+       "sourceType": "marketplace",
+       "realSourceHost": "example.com",
+       "title": "Ноутбук Орбита Офис 15 8 ГБ (пример)",
+       "brand": "Орбита",
+       "model": "",
+       "sku": "",
+       "productId": "demo-008",
+       "category": "office",
+       "breadcrumbs": [],
+       "price": 38700,
+       "oldPrice": 0,
+       "discountPercent": 0,
+       "currency": "RUB",
+       "availability": "",
+       "seller": "Демо-продавец 5",
+       "rating": 0,
+       "reviewsCount": 0,
+       "images": [],
+       "mainImage": "",
+       "url": "https://example.com/demo/demo-008",
+       "characteristics": {
+        "Диагональ": "15.6",
+        "Оперативная память": "8 ГБ",
+        "Накопитель": "SSD 512 ГБ"
+       },
+       "description": "",
+       "deliveryInfo": "",
+       "region": "Москва",
+       "geo": {
+        "requestedRegion": "Москва",
+        "detectedRegion": "",
+        "city": "Москва",
+        "deliveryRegion": "Москва",
+        "storeAddress": "",
+        "pickupAddress": "",
+        "warehouse": "",
+        "latitude": null,
+        "longitude": null
+       },
+       "relevanceScore": 0.8322,
+       "relevanceDetails": {
+        "matchedTokens": [
+         "ноутбук"
+        ],
+        "missingTokens": [],
+        "characteristicsUsed": 3,
+        "textFieldsUsed": [
+         "title",
+         "brand",
+         "seller",
+         "characteristics"
+        ]
+       },
+       "completenessScore": 0.6667,
+       "collectedAt": "2026-01-01T00:00:00+00:00",
+       "old_price": 0,
+       "image_url": "",
+       "product_url": "https://example.com/demo/demo-008",
+       "reviews_count": 0,
+       "relevance_score": 0.8322,
+       "completeness_score": 0.6667,
+       "domain": "example.com",
+       "id": "demo-008"
+      },
+      {
+       "source": "ozon",
+       "sourceType": "marketplace",
+       "realSourceHost": "example.com",
+       "title": "Ноутбук Квант Про 15 16 ГБ (пример)",
+       "brand": "Квант",
+       "model": "",
+       "sku": "",
+       "productId": "demo-007",
+       "category": "office",
+       "breadcrumbs": [],
+       "price": 52490,
+       "oldPrice": 0,
+       "discountPercent": 0,
+       "currency": "RUB",
+       "availability": "in_stock",
+       "seller": "Демо-продавец 4",
+       "rating": 4.7,
+       "reviewsCount": 54,
+       "images": [],
+       "mainImage": "",
+       "url": "https://example.com/demo/demo-007",
+       "characteristics": {
+        "Диагональ": "15.6",
+        "Оперативная память": "16 ГБ",
+        "Накопитель": "SSD 512 ГБ"
+       },
+       "description": "",
+       "deliveryInfo": "",
+       "region": "Москва",
+       "geo": {
+        "requestedRegion": "Москва",
+        "detectedRegion": "",
+        "city": "Москва",
+        "deliveryRegion": "Москва",
+        "storeAddress": "",
+        "pickupAddress": "",
+        "warehouse": "",
+        "latitude": null,
+        "longitude": null
+       },
+       "relevanceScore": 0.8307,
+       "relevanceDetails": {
+        "matchedTokens": [
+         "ноутбук"
+        ],
+        "missingTokens": [],
+        "characteristicsUsed": 3,
+        "textFieldsUsed": [
+         "title",
+         "brand",
+         "seller",
+         "characteristics"
+        ]
+       },
+       "completenessScore": 0.8333,
+       "collectedAt": "2026-01-01T00:00:00+00:00",
+       "old_price": 0,
+       "image_url": "",
+       "product_url": "https://example.com/demo/demo-007",
+       "reviews_count": 54,
+       "relevance_score": 0.8307,
+       "completeness_score": 0.8333,
+       "domain": "example.com",
+       "id": "demo-007"
+      }
+     ]
+    },
+    "yandex_market": {
+     "status": "ok",
+     "count": 1,
+     "errorReason": "",
+     "diagnostics": {
+      "demo": true
+     },
+     "items": [
+      {
+       "source": "yandex_market",
+       "sourceType": "marketplace",
+       "realSourceHost": "example.com",
+       "title": "Ноутбук Орбита Студия 15 32 ГБ (пример)",
+       "brand": "Орбита",
+       "model": "",
+       "sku": "",
+       "productId": "demo-009",
+       "category": "office",
+       "breadcrumbs": [],
+       "price": 78900,
+       "oldPrice": 0,
+       "discountPercent": 0,
+       "currency": "RUB",
+       "availability": "",
+       "seller": "Демо-магазин В",
+       "rating": 4.9,
+       "reviewsCount": 17,
+       "images": [],
+       "mainImage": "",
+       "url": "https://example.com/demo/demo-009",
+       "characteristics": {
+        "Диагональ": "15.6",
+        "Оперативная память": "32 ГБ",
+        "Накопитель": "SSD 512 ГБ"
+       },
+       "description": "",
+       "deliveryInfo": "",
+       "region": "Москва",
+       "geo": {
+        "requestedRegion": "Москва",
+        "detectedRegion": "",
+        "city": "Москва",
+        "deliveryRegion": "Москва",
+        "storeAddress": "",
+        "pickupAddress": "",
+        "warehouse": "",
+        "latitude": null,
+        "longitude": null
+       },
+       "relevanceScore": 0.831,
+       "relevanceDetails": {
+        "matchedTokens": [
+         "ноутбук"
+        ],
+        "missingTokens": [],
+        "characteristicsUsed": 3,
+        "textFieldsUsed": [
+         "title",
+         "brand",
+         "seller",
+         "characteristics"
+        ]
+       },
+       "completenessScore": 0.75,
+       "collectedAt": "2026-01-01T00:00:00+00:00",
+       "old_price": 0,
+       "image_url": "",
+       "product_url": "https://example.com/demo/demo-009",
+       "reviews_count": 17,
+       "relevance_score": 0.831,
+       "completeness_score": 0.75,
+       "domain": "example.com",
+       "id": "demo-009"
+      }
+     ]
+    },
+    "runet": {
+     "status": "ok",
+     "count": 1,
+     "errorReason": "",
+     "diagnostics": {
+      "demo": true
+     },
+     "items": [
+      {
+       "source": "runet",
+       "sourceType": "runet",
+       "realSourceHost": "example.com",
+       "title": "Ноутбук Квант Лайт 15 16 ГБ (пример)",
+       "brand": "Квант",
+       "model": "",
+       "sku": "",
+       "productId": "demo-010",
+       "category": "office",
+       "breadcrumbs": [],
+       "price": 41200,
+       "oldPrice": 0,
+       "discountPercent": 0,
+       "currency": "RUB",
+       "availability": "in_stock",
+       "seller": "Демо-офис-маркет",
+       "rating": 0,
+       "reviewsCount": 0,
+       "images": [],
+       "mainImage": "",
+       "url": "https://example.com/demo/demo-010",
+       "characteristics": {
+        "Диагональ": "15.6",
+        "Оперативная память": "16 ГБ",
+        "Накопитель": "SSD 512 ГБ"
+       },
+       "description": "",
+       "deliveryInfo": "",
+       "region": "Москва",
+       "geo": {
+        "requestedRegion": "Москва",
+        "detectedRegion": "",
+        "city": "Москва",
+        "deliveryRegion": "Москва",
+        "storeAddress": "",
+        "pickupAddress": "",
+        "warehouse": "",
+        "latitude": null,
+        "longitude": null
+       },
+       "relevanceScore": 0.8307,
+       "relevanceDetails": {
+        "matchedTokens": [
+         "ноутбук"
+        ],
+        "missingTokens": [],
+        "characteristicsUsed": 3,
+        "textFieldsUsed": [
+         "title",
+         "brand",
+         "seller",
+         "characteristics"
+        ]
+       },
+       "completenessScore": 0.75,
+       "collectedAt": "2026-01-01T00:00:00+00:00",
+       "old_price": 0,
+       "image_url": "",
+       "product_url": "https://example.com/demo/demo-010",
+       "reviews_count": 0,
+       "relevance_score": 0.8307,
+       "completeness_score": 0.75,
+       "domain": "example.com",
+       "id": "demo-010"
+      }
+     ]
+    }
+   },
+   "recommended": [
+    {
+     "source": "wildberries",
+     "sourceType": "marketplace",
+     "realSourceHost": "example.com",
+     "title": "Ноутбук Квант Лайт 15 8 ГБ (пример)",
+     "brand": "Квант",
+     "model": "",
+     "sku": "",
+     "productId": "demo-006",
+     "category": "office",
+     "breadcrumbs": [],
+     "price": 34990,
+     "oldPrice": 0,
+     "discountPercent": 0,
+     "currency": "RUB",
+     "availability": "",
+     "seller": "Демо-продавец 3",
+     "rating": 4.1,
+     "reviewsCount": 9,
+     "images": [],
+     "mainImage": "",
+     "url": "https://example.com/demo/demo-006",
+     "characteristics": {
+      "Диагональ": "15.6",
+      "Оперативная память": "8 ГБ",
+      "Накопитель": "SSD 512 ГБ"
+     },
+     "description": "",
+     "deliveryInfo": "",
+     "region": "Москва",
+     "geo": {
+      "requestedRegion": "Москва",
+      "detectedRegion": "",
+      "city": "Москва",
+      "deliveryRegion": "Москва",
+      "storeAddress": "",
+      "pickupAddress": "",
+      "warehouse": "",
+      "latitude": null,
+      "longitude": null
+     },
+     "relevanceScore": 0.8327,
+     "relevanceDetails": {
+      "matchedTokens": [
+       "ноутбук"
+      ],
+      "missingTokens": [],
+      "characteristicsUsed": 3,
+      "textFieldsUsed": [
+       "title",
+       "brand",
+       "seller",
+       "characteristics"
+      ]
+     },
+     "completenessScore": 0.75,
+     "collectedAt": "2026-01-01T00:00:00+00:00",
+     "old_price": 0,
+     "image_url": "",
+     "product_url": "https://example.com/demo/demo-006",
+     "reviews_count": 9,
+     "relevance_score": 0.8327,
+     "completeness_score": 0.75,
+     "domain": "example.com",
+     "id": "demo-006",
+     "mlScore": 0.9962
+    },
+    {
+     "source": "ozon",
+     "sourceType": "marketplace",
+     "realSourceHost": "example.com",
+     "title": "Ноутбук Орбита Офис 15 8 ГБ (пример)",
+     "brand": "Орбита",
+     "model": "",
+     "sku": "",
+     "productId": "demo-008",
+     "category": "office",
+     "breadcrumbs": [],
+     "price": 38700,
+     "oldPrice": 0,
+     "discountPercent": 0,
+     "currency": "RUB",
+     "availability": "",
+     "seller": "Демо-продавец 5",
+     "rating": 0,
+     "reviewsCount": 0,
+     "images": [],
+     "mainImage": "",
+     "url": "https://example.com/demo/demo-008",
+     "characteristics": {
+      "Диагональ": "15.6",
+      "Оперативная память": "8 ГБ",
+      "Накопитель": "SSD 512 ГБ"
+     },
+     "description": "",
+     "deliveryInfo": "",
+     "region": "Москва",
+     "geo": {
+      "requestedRegion": "Москва",
+      "detectedRegion": "",
+      "city": "Москва",
+      "deliveryRegion": "Москва",
+      "storeAddress": "",
+      "pickupAddress": "",
+      "warehouse": "",
+      "latitude": null,
+      "longitude": null
+     },
+     "relevanceScore": 0.8322,
+     "relevanceDetails": {
+      "matchedTokens": [
+       "ноутбук"
+      ],
+      "missingTokens": [],
+      "characteristicsUsed": 3,
+      "textFieldsUsed": [
+       "title",
+       "brand",
+       "seller",
+       "characteristics"
+      ]
+     },
+     "completenessScore": 0.6667,
+     "collectedAt": "2026-01-01T00:00:00+00:00",
+     "old_price": 0,
+     "image_url": "",
+     "product_url": "https://example.com/demo/demo-008",
+     "reviews_count": 0,
+     "relevance_score": 0.8322,
+     "completeness_score": 0.6667,
+     "domain": "example.com",
+     "id": "demo-008",
+     "mlScore": 0.953
+    },
+    {
+     "source": "runet",
+     "sourceType": "runet",
+     "realSourceHost": "example.com",
+     "title": "Ноутбук Квант Лайт 15 16 ГБ (пример)",
+     "brand": "Квант",
+     "model": "",
+     "sku": "",
+     "productId": "demo-010",
+     "category": "office",
+     "breadcrumbs": [],
+     "price": 41200,
+     "oldPrice": 0,
+     "discountPercent": 0,
+     "currency": "RUB",
+     "availability": "in_stock",
+     "seller": "Демо-офис-маркет",
+     "rating": 0,
+     "reviewsCount": 0,
+     "images": [],
+     "mainImage": "",
+     "url": "https://example.com/demo/demo-010",
+     "characteristics": {
+      "Диагональ": "15.6",
+      "Оперативная память": "16 ГБ",
+      "Накопитель": "SSD 512 ГБ"
+     },
+     "description": "",
+     "deliveryInfo": "",
+     "region": "Москва",
+     "geo": {
+      "requestedRegion": "Москва",
+      "detectedRegion": "",
+      "city": "Москва",
+      "deliveryRegion": "Москва",
+      "storeAddress": "",
+      "pickupAddress": "",
+      "warehouse": "",
+      "latitude": null,
+      "longitude": null
+     },
+     "relevanceScore": 0.8307,
+     "relevanceDetails": {
+      "matchedTokens": [
+       "ноутбук"
+      ],
+      "missingTokens": [],
+      "characteristicsUsed": 3,
+      "textFieldsUsed": [
+       "title",
+       "brand",
+       "seller",
+       "characteristics"
+      ]
+     },
+     "completenessScore": 0.75,
+     "collectedAt": "2026-01-01T00:00:00+00:00",
+     "old_price": 0,
+     "image_url": "",
+     "product_url": "https://example.com/demo/demo-010",
+     "reviews_count": 0,
+     "relevance_score": 0.8307,
+     "completeness_score": 0.75,
+     "domain": "example.com",
+     "id": "demo-010",
+     "mlScore": 0.9206
+    },
+    {
+     "source": "ozon",
+     "sourceType": "marketplace",
+     "realSourceHost": "example.com",
+     "title": "Ноутбук Квант Про 15 16 ГБ (пример)",
+     "brand": "Квант",
+     "model": "",
+     "sku": "",
+     "productId": "demo-007",
+     "category": "office",
+     "breadcrumbs": [],
+     "price": 52490,
+     "oldPrice": 0,
+     "discountPercent": 0,
+     "currency": "RUB",
+     "availability": "in_stock",
+     "seller": "Демо-продавец 4",
+     "rating": 4.7,
+     "reviewsCount": 54,
+     "images": [],
+     "mainImage": "",
+     "url": "https://example.com/demo/demo-007",
+     "characteristics": {
+      "Диагональ": "15.6",
+      "Оперативная память": "16 ГБ",
+      "Накопитель": "SSD 512 ГБ"
+     },
+     "description": "",
+     "deliveryInfo": "",
+     "region": "Москва",
+     "geo": {
+      "requestedRegion": "Москва",
+      "detectedRegion": "",
+      "city": "Москва",
+      "deliveryRegion": "Москва",
+      "storeAddress": "",
+      "pickupAddress": "",
+      "warehouse": "",
+      "latitude": null,
+      "longitude": null
+     },
+     "relevanceScore": 0.8307,
+     "relevanceDetails": {
+      "matchedTokens": [
+       "ноутбук"
+      ],
+      "missingTokens": [],
+      "characteristicsUsed": 3,
+      "textFieldsUsed": [
+       "title",
+       "brand",
+       "seller",
+       "characteristics"
+      ]
+     },
+     "completenessScore": 0.8333,
+     "collectedAt": "2026-01-01T00:00:00+00:00",
+     "old_price": 0,
+     "image_url": "",
+     "product_url": "https://example.com/demo/demo-007",
+     "reviews_count": 54,
+     "relevance_score": 0.8307,
+     "completeness_score": 0.8333,
+     "domain": "example.com",
+     "id": "demo-007",
+     "mlScore": 0.7927
+    },
+    {
+     "source": "yandex_market",
+     "sourceType": "marketplace",
+     "realSourceHost": "example.com",
+     "title": "Ноутбук Орбита Студия 15 32 ГБ (пример)",
+     "brand": "Орбита",
+     "model": "",
+     "sku": "",
+     "productId": "demo-009",
+     "category": "office",
+     "breadcrumbs": [],
+     "price": 78900,
+     "oldPrice": 0,
+     "discountPercent": 0,
+     "currency": "RUB",
+     "availability": "",
+     "seller": "Демо-магазин В",
+     "rating": 4.9,
+     "reviewsCount": 17,
+     "images": [],
+     "mainImage": "",
+     "url": "https://example.com/demo/demo-009",
+     "characteristics": {
+      "Диагональ": "15.6",
+      "Оперативная память": "32 ГБ",
+      "Накопитель": "SSD 512 ГБ"
+     },
+     "description": "",
+     "deliveryInfo": "",
+     "region": "Москва",
+     "geo": {
+      "requestedRegion": "Москва",
+      "detectedRegion": "",
+      "city": "Москва",
+      "deliveryRegion": "Москва",
+      "storeAddress": "",
+      "pickupAddress": "",
+      "warehouse": "",
+      "latitude": null,
+      "longitude": null
+     },
+     "relevanceScore": 0.831,
+     "relevanceDetails": {
+      "matchedTokens": [
+       "ноутбук"
+      ],
+      "missingTokens": [],
+      "characteristicsUsed": 3,
+      "textFieldsUsed": [
+       "title",
+       "brand",
+       "seller",
+       "characteristics"
+      ]
+     },
+     "completenessScore": 0.75,
+     "collectedAt": "2026-01-01T00:00:00+00:00",
+     "old_price": 0,
+     "image_url": "",
+     "product_url": "https://example.com/demo/demo-009",
+     "reviews_count": 17,
+     "relevance_score": 0.831,
+     "completeness_score": 0.75,
+     "domain": "example.com",
+     "id": "demo-009",
+     "mlScore": 0.4938
+    }
+   ],
+   "summary": {
+    "totalFound": 5,
+    "minPrice": 34990,
+    "maxPrice": 78900,
+    "sourcesUsed": [
+     "wildberries",
+     "ozon",
+     "yandex_market",
+     "runet"
+    ]
+   }
+  },
+  "лазерный принтер": {
+   "demoMode": true,
+   "demoNotice": "Демо-режим: товары, цены и продавцы вымышлены, запросы к площадкам не выполняются.",
+   "query": "лазерный принтер",
+   "normalizedQuery": "лазерный принтер",
+   "expandedQueries": [
+    "лазерный принтер",
+    "принтер лазерный"
+   ],
+   "region": "Москва",
+   "category": "office",
+   "groups": {
+    "wildberries": {
+     "status": "ok",
+     "count": 1,
+     "errorReason": "",
+     "diagnostics": {
+      "demo": true
+     },
+     "items": [
+      {
+       "source": "wildberries",
+       "sourceType": "marketplace",
+       "realSourceHost": "example.com",
+       "title": "Лазерный принтер Печатник М100 (пример)",
+       "brand": "Печатник",
+       "model": "",
+       "sku": "",
+       "productId": "demo-011",
+       "category": "office",
+       "breadcrumbs": [],
+       "price": 11990,
+       "oldPrice": 0,
+       "discountPercent": 0,
+       "currency": "RUB",
+       "availability": "",
+       "seller": "Демо-продавец 6",
+       "rating": 0,
+       "reviewsCount": 0,
+       "images": [],
+       "mainImage": "",
+       "url": "https://example.com/demo/demo-011",
+       "characteristics": {
+        "Тип": "принтер",
+        "Печать": "лазерная",
+        "Формат": "A4"
+       },
+       "description": "",
+       "deliveryInfo": "",
+       "region": "Москва",
+       "geo": {
+        "requestedRegion": "Москва",
+        "detectedRegion": "",
+        "city": "Москва",
+        "deliveryRegion": "Москва",
+        "storeAddress": "",
+        "pickupAddress": "",
+        "warehouse": "",
+        "latitude": null,
+        "longitude": null
+       },
+       "relevanceScore": 0.9109,
+       "relevanceDetails": {
+        "matchedTokens": [
+         "лазерный",
+         "принтер"
+        ],
+        "missingTokens": [],
+        "characteristicsUsed": 3,
+        "textFieldsUsed": [
+         "title",
+         "brand",
+         "seller",
+         "characteristics"
+        ]
+       },
+       "completenessScore": 0.6667,
+       "collectedAt": "2026-01-01T00:00:00+00:00",
+       "old_price": 0,
+       "image_url": "",
+       "product_url": "https://example.com/demo/demo-011",
+       "reviews_count": 0,
+       "relevance_score": 0.9109,
+       "completeness_score": 0.6667,
+       "domain": "example.com",
+       "id": "demo-011"
+      }
+     ]
+    },
+    "ozon": {
+     "status": "ok",
+     "count": 1,
+     "errorReason": "",
+     "diagnostics": {
+      "demo": true
+     },
+     "items": [
+      {
+       "source": "ozon",
+       "sourceType": "marketplace",
+       "realSourceHost": "example.com",
+       "title": "МФУ лазерный принтер Печатник М250 (пример)",
+       "brand": "Печатник",
+       "model": "",
+       "sku": "",
+       "productId": "demo-012",
+       "category": "office",
+       "breadcrumbs": [],
+       "price": 18450,
+       "oldPrice": 0,
+       "discountPercent": 0,
+       "currency": "RUB",
+       "availability": "",
+       "seller": "Демо-продавец 4",
+       "rating": 4.4,
+       "reviewsCount": 22,
+       "images": [],
+       "mainImage": "",
+       "url": "https://example.com/demo/demo-012",
+       "characteristics": {
+        "Тип": "МФУ",
+        "Печать": "лазерная",
+        "Формат": "A4"
+       },
+       "description": "",
+       "deliveryInfo": "",
+       "region": "Москва",
+       "geo": {
+        "requestedRegion": "Москва",
+        "detectedRegion": "",
+        "city": "Москва",
+        "deliveryRegion": "Москва",
+        "storeAddress": "",
+        "pickupAddress": "",
+        "warehouse": "",
+        "latitude": null,
+        "longitude": null
+       },
+       "relevanceScore": 0.8852,
+       "relevanceDetails": {
+        "matchedTokens": [
+         "лазерный",
+         "принтер"
+        ],
+        "missingTokens": [],
+        "characteristicsUsed": 3,
+        "textFieldsUsed": [
+         "title",
+         "brand",
+         "seller",
+         "characteristics"
+        ]
+       },
+       "completenessScore": 0.75,
+       "collectedAt": "2026-01-01T00:00:00+00:00",
+       "old_price": 0,
+       "image_url": "",
+       "product_url": "https://example.com/demo/demo-012",
+       "reviews_count": 22,
+       "relevance_score": 0.8852,
+       "completeness_score": 0.75,
+       "domain": "example.com",
+       "id": "demo-012"
+      }
+     ]
+    },
+    "yandex_market": {
+     "status": "ok",
+     "count": 1,
+     "errorReason": "",
+     "diagnostics": {
+      "demo": true
+     },
+     "items": [
+      {
+       "source": "yandex_market",
+       "sourceType": "marketplace",
+       "realSourceHost": "example.com",
+       "title": "Лазерный принтер Копир Плюс 20 (пример)",
+       "brand": "Копир Плюс",
+       "model": "",
+       "sku": "",
+       "productId": "demo-013",
+       "category": "office",
+       "breadcrumbs": [],
+       "price": 13300,
+       "oldPrice": 0,
+       "discountPercent": 0,
+       "currency": "RUB",
+       "availability": "",
+       "seller": "Демо-магазин А",
+       "rating": 4,
+       "reviewsCount": 6,
+       "images": [],
+       "mainImage": "",
+       "url": "https://example.com/demo/demo-013",
+       "characteristics": {
+        "Тип": "принтер",
+        "Печать": "лазерная",
+        "Формат": "A4"
+       },
+       "description": "",
+       "deliveryInfo": "",
+       "region": "Москва",
+       "geo": {
+        "requestedRegion": "Москва",
+        "detectedRegion": "",
+        "city": "Москва",
+        "deliveryRegion": "Москва",
+        "storeAddress": "",
+        "pickupAddress": "",
+        "warehouse": "",
+        "latitude": null,
+        "longitude": null
+       },
+       "relevanceScore": 0.9141,
+       "relevanceDetails": {
+        "matchedTokens": [
+         "лазерный",
+         "принтер"
+        ],
+        "missingTokens": [],
+        "characteristicsUsed": 3,
+        "textFieldsUsed": [
+         "title",
+         "brand",
+         "seller",
+         "characteristics"
+        ]
+       },
+       "completenessScore": 0.75,
+       "collectedAt": "2026-01-01T00:00:00+00:00",
+       "old_price": 0,
+       "image_url": "",
+       "product_url": "https://example.com/demo/demo-013",
+       "reviews_count": 6,
+       "relevance_score": 0.9141,
+       "completeness_score": 0.75,
+       "domain": "example.com",
+       "id": "demo-013"
+      }
+     ]
+    },
+    "runet": {
+     "status": "ok",
+     "count": 1,
+     "errorReason": "",
+     "diagnostics": {
+      "demo": true
+     },
+     "items": [
+      {
+       "source": "runet",
+       "sourceType": "runet",
+       "realSourceHost": "example.com",
+       "title": "Лазерный принтер Копир Плюс 30 сетевой (пример)",
+       "brand": "Копир Плюс",
+       "model": "",
+       "sku": "",
+       "productId": "demo-014",
+       "category": "office",
+       "breadcrumbs": [],
+       "price": 16900,
+       "oldPrice": 0,
+       "discountPercent": 0,
+       "currency": "RUB",
+       "availability": "",
+       "seller": "Демо-офис-маркет",
+       "rating": 0,
+       "reviewsCount": 0,
+       "images": [],
+       "mainImage": "",
+       "url": "https://example.com/demo/demo-014",
+       "characteristics": {
+        "Тип": "принтер",
+        "Печать": "лазерная",
+        "Формат": "A4"
+       },
+       "description": "",
+       "deliveryInfo": "",
+       "region": "Москва",
+       "geo": {
+        "requestedRegion": "Москва",
+        "detectedRegion": "",
+        "city": "Москва",
+        "deliveryRegion": "Москва",
+        "storeAddress": "",
+        "pickupAddress": "",
+        "warehouse": "",
+        "latitude": null,
+        "longitude": null
+       },
+       "relevanceScore": 0.9105,
+       "relevanceDetails": {
+        "matchedTokens": [
+         "лазерный",
+         "принтер"
+        ],
+        "missingTokens": [],
+        "characteristicsUsed": 3,
+        "textFieldsUsed": [
+         "title",
+         "brand",
+         "seller",
+         "characteristics"
+        ]
+       },
+       "completenessScore": 0.6667,
+       "collectedAt": "2026-01-01T00:00:00+00:00",
+       "old_price": 0,
+       "image_url": "",
+       "product_url": "https://example.com/demo/demo-014",
+       "reviews_count": 0,
+       "relevance_score": 0.9105,
+       "completeness_score": 0.6667,
+       "domain": "example.com",
+       "id": "demo-014"
+      }
+     ]
+    }
+   },
+   "recommended": [
+    {
+     "source": "wildberries",
+     "sourceType": "marketplace",
+     "realSourceHost": "example.com",
+     "title": "Лазерный принтер Печатник М100 (пример)",
+     "brand": "Печатник",
+     "model": "",
+     "sku": "",
+     "productId": "demo-011",
+     "category": "office",
+     "breadcrumbs": [],
+     "price": 11990,
+     "oldPrice": 0,
+     "discountPercent": 0,
+     "currency": "RUB",
+     "availability": "",
+     "seller": "Демо-продавец 6",
+     "rating": 0,
+     "reviewsCount": 0,
+     "images": [],
+     "mainImage": "",
+     "url": "https://example.com/demo/demo-011",
+     "characteristics": {
+      "Тип": "принтер",
+      "Печать": "лазерная",
+      "Формат": "A4"
+     },
+     "description": "",
+     "deliveryInfo": "",
+     "region": "Москва",
+     "geo": {
+      "requestedRegion": "Москва",
+      "detectedRegion": "",
+      "city": "Москва",
+      "deliveryRegion": "Москва",
+      "storeAddress": "",
+      "pickupAddress": "",
+      "warehouse": "",
+      "latitude": null,
+      "longitude": null
+     },
+     "relevanceScore": 0.9109,
+     "relevanceDetails": {
+      "matchedTokens": [
+       "лазерный",
+       "принтер"
+      ],
+      "missingTokens": [],
+      "characteristicsUsed": 3,
+      "textFieldsUsed": [
+       "title",
+       "brand",
+       "seller",
+       "characteristics"
+      ]
+     },
+     "completenessScore": 0.6667,
+     "collectedAt": "2026-01-01T00:00:00+00:00",
+     "old_price": 0,
+     "image_url": "",
+     "product_url": "https://example.com/demo/demo-011",
+     "reviews_count": 0,
+     "relevance_score": 0.9109,
+     "completeness_score": 0.6667,
+     "domain": "example.com",
+     "id": "demo-011",
+     "mlScore": 0.842
+    },
+    {
+     "source": "yandex_market",
+     "sourceType": "marketplace",
+     "realSourceHost": "example.com",
+     "title": "Лазерный принтер Копир Плюс 20 (пример)",
+     "brand": "Копир Плюс",
+     "model": "",
+     "sku": "",
+     "productId": "demo-013",
+     "category": "office",
+     "breadcrumbs": [],
+     "price": 13300,
+     "oldPrice": 0,
+     "discountPercent": 0,
+     "currency": "RUB",
+     "availability": "",
+     "seller": "Демо-магазин А",
+     "rating": 4,
+     "reviewsCount": 6,
+     "images": [],
+     "mainImage": "",
+     "url": "https://example.com/demo/demo-013",
+     "characteristics": {
+      "Тип": "принтер",
+      "Печать": "лазерная",
+      "Формат": "A4"
+     },
+     "description": "",
+     "deliveryInfo": "",
+     "region": "Москва",
+     "geo": {
+      "requestedRegion": "Москва",
+      "detectedRegion": "",
+      "city": "Москва",
+      "deliveryRegion": "Москва",
+      "storeAddress": "",
+      "pickupAddress": "",
+      "warehouse": "",
+      "latitude": null,
+      "longitude": null
+     },
+     "relevanceScore": 0.9141,
+     "relevanceDetails": {
+      "matchedTokens": [
+       "лазерный",
+       "принтер"
+      ],
+      "missingTokens": [],
+      "characteristicsUsed": 3,
+      "textFieldsUsed": [
+       "title",
+       "brand",
+       "seller",
+       "characteristics"
+      ]
+     },
+     "completenessScore": 0.75,
+     "collectedAt": "2026-01-01T00:00:00+00:00",
+     "old_price": 0,
+     "image_url": "",
+     "product_url": "https://example.com/demo/demo-013",
+     "reviews_count": 6,
+     "relevance_score": 0.9141,
+     "completeness_score": 0.75,
+     "domain": "example.com",
+     "id": "demo-013",
+     "mlScore": 0.761
+    },
+    {
+     "source": "runet",
+     "sourceType": "runet",
+     "realSourceHost": "example.com",
+     "title": "Лазерный принтер Копир Плюс 30 сетевой (пример)",
+     "brand": "Копир Плюс",
+     "model": "",
+     "sku": "",
+     "productId": "demo-014",
+     "category": "office",
+     "breadcrumbs": [],
+     "price": 16900,
+     "oldPrice": 0,
+     "discountPercent": 0,
+     "currency": "RUB",
+     "availability": "",
+     "seller": "Демо-офис-маркет",
+     "rating": 0,
+     "reviewsCount": 0,
+     "images": [],
+     "mainImage": "",
+     "url": "https://example.com/demo/demo-014",
+     "characteristics": {
+      "Тип": "принтер",
+      "Печать": "лазерная",
+      "Формат": "A4"
+     },
+     "description": "",
+     "deliveryInfo": "",
+     "region": "Москва",
+     "geo": {
+      "requestedRegion": "Москва",
+      "detectedRegion": "",
+      "city": "Москва",
+      "deliveryRegion": "Москва",
+      "storeAddress": "",
+      "pickupAddress": "",
+      "warehouse": "",
+      "latitude": null,
+      "longitude": null
+     },
+     "relevanceScore": 0.9105,
+     "relevanceDetails": {
+      "matchedTokens": [
+       "лазерный",
+       "принтер"
+      ],
+      "missingTokens": [],
+      "characteristicsUsed": 3,
+      "textFieldsUsed": [
+       "title",
+       "brand",
+       "seller",
+       "characteristics"
+      ]
+     },
+     "completenessScore": 0.6667,
+     "collectedAt": "2026-01-01T00:00:00+00:00",
+     "old_price": 0,
+     "image_url": "",
+     "product_url": "https://example.com/demo/demo-014",
+     "reviews_count": 0,
+     "relevance_score": 0.9105,
+     "completeness_score": 0.6667,
+     "domain": "example.com",
+     "id": "demo-014",
+     "mlScore": 0.5323
+    },
+    {
+     "source": "ozon",
+     "sourceType": "marketplace",
+     "realSourceHost": "example.com",
+     "title": "МФУ лазерный принтер Печатник М250 (пример)",
+     "brand": "Печатник",
+     "model": "",
+     "sku": "",
+     "productId": "demo-012",
+     "category": "office",
+     "breadcrumbs": [],
+     "price": 18450,
+     "oldPrice": 0,
+     "discountPercent": 0,
+     "currency": "RUB",
+     "availability": "",
+     "seller": "Демо-продавец 4",
+     "rating": 4.4,
+     "reviewsCount": 22,
+     "images": [],
+     "mainImage": "",
+     "url": "https://example.com/demo/demo-012",
+     "characteristics": {
+      "Тип": "МФУ",
+      "Печать": "лазерная",
+      "Формат": "A4"
+     },
+     "description": "",
+     "deliveryInfo": "",
+     "region": "Москва",
+     "geo": {
+      "requestedRegion": "Москва",
+      "detectedRegion": "",
+      "city": "Москва",
+      "deliveryRegion": "Москва",
+      "storeAddress": "",
+      "pickupAddress": "",
+      "warehouse": "",
+      "latitude": null,
+      "longitude": null
+     },
+     "relevanceScore": 0.8852,
+     "relevanceDetails": {
+      "matchedTokens": [
+       "лазерный",
+       "принтер"
+      ],
+      "missingTokens": [],
+      "characteristicsUsed": 3,
+      "textFieldsUsed": [
+       "title",
+       "brand",
+       "seller",
+       "characteristics"
+      ]
+     },
+     "completenessScore": 0.75,
+     "collectedAt": "2026-01-01T00:00:00+00:00",
+     "old_price": 0,
+     "image_url": "",
+     "product_url": "https://example.com/demo/demo-012",
+     "reviews_count": 22,
+     "relevance_score": 0.8852,
+     "completeness_score": 0.75,
+     "domain": "example.com",
+     "id": "demo-012",
+     "mlScore": 0.4369
+    }
+   ],
+   "summary": {
+    "totalFound": 4,
+    "minPrice": 11990,
+    "maxPrice": 18450,
+    "sourcesUsed": [
+     "wildberries",
+     "ozon",
+     "yandex_market",
+     "runet"
+    ]
+   }
+  },
+  "куртка зимняя мужская": {
+   "demoMode": true,
+   "demoNotice": "Демо-режим: товары, цены и продавцы вымышлены, запросы к площадкам не выполняются.",
+   "query": "куртка зимняя мужская",
+   "normalizedQuery": "куртка зимняя мужская",
+   "expandedQueries": [
+    "куртка зимняя мужская"
+   ],
+   "region": "Москва",
+   "category": "clothes",
+   "groups": {
+    "wildberries": {
+     "status": "ok",
+     "count": 2,
+     "errorReason": "",
+     "diagnostics": {
+      "demo": true
+     },
+     "items": [
+      {
+       "source": "wildberries",
+       "sourceType": "marketplace",
+       "realSourceHost": "example.com",
+       "title": "Куртка зимняя мужская удлиненная Вьюга (пример)",
+       "brand": "Вьюга",
+       "model": "",
+       "sku": "",
+       "productId": "demo-016",
+       "category": "clothes",
+       "breadcrumbs": [],
+       "price": 8990,
+       "oldPrice": 0,
+       "discountPercent": 0,
+       "currency": "RUB",
+       "availability": "",
+       "seller": "Демо-продавец 8",
+       "rating": 0,
+       "reviewsCount": 0,
+       "images": [],
+       "mainImage": "",
+       "url": "https://example.com/demo/demo-016",
+       "characteristics": {
+        "Сезон": "зима",
+        "Пол": "мужской",
+        "Цвет": "синий"
+       },
+       "description": "",
+       "deliveryInfo": "",
+       "region": "Москва",
+       "geo": {
+        "requestedRegion": "Москва",
+        "detectedRegion": "",
+        "city": "Москва",
+        "deliveryRegion": "Москва",
+        "storeAddress": "",
+        "pickupAddress": "",
+        "warehouse": "",
+        "latitude": null,
+        "longitude": null
+       },
+       "relevanceScore": 0.9055,
+       "relevanceDetails": {
+        "matchedTokens": [
+         "куртка",
+         "зимняя",
+         "мужская"
+        ],
+        "missingTokens": [],
+        "characteristicsUsed": 3,
+        "textFieldsUsed": [
+         "title",
+         "brand",
+         "seller",
+         "characteristics"
+        ]
+       },
+       "completenessScore": 0.6667,
+       "collectedAt": "2026-01-01T00:00:00+00:00",
+       "old_price": 0,
+       "image_url": "",
+       "product_url": "https://example.com/demo/demo-016",
+       "reviews_count": 0,
+       "relevance_score": 0.9055,
+       "completeness_score": 0.6667,
+       "domain": "example.com",
+       "id": "demo-016"
+      },
+      {
+       "source": "wildberries",
+       "sourceType": "marketplace",
+       "realSourceHost": "example.com",
+       "title": "Куртка зимняя мужская Полярный круг (пример)",
+       "brand": "Полярный круг",
+       "model": "",
+       "sku": "",
+       "productId": "demo-015",
+       "category": "clothes",
+       "breadcrumbs": [],
+       "price": 7490,
+       "oldPrice": 0,
+       "discountPercent": 0,
+       "currency": "RUB",
+       "availability": "",
+       "seller": "Демо-продавец 7",
+       "rating": 4.5,
+       "reviewsCount": 103,
+       "images": [],
+       "mainImage": "",
+       "url": "https://example.com/demo/demo-015",
+       "characteristics": {
+        "Сезон": "зима",
+        "Пол": "мужской",
+        "Цвет": "черный"
+       },
+       "description": "",
+       "deliveryInfo": "",
+       "region": "Москва",
+       "geo": {
+        "requestedRegion": "Москва",
+        "detectedRegion": "",
+        "city": "Москва",
+        "deliveryRegion": "Москва",
+        "storeAddress": "",
+        "pickupAddress": "",
+        "warehouse": "",
+        "latitude": null,
+        "longitude": null
+       },
+       "relevanceScore": 0.8932,
+       "relevanceDetails": {
+        "matchedTokens": [
+         "куртка",
+         "зимняя",
+         "мужская"
+        ],
+        "missingTokens": [],
+        "characteristicsUsed": 3,
+        "textFieldsUsed": [
+         "title",
+         "brand",
+         "seller",
+         "characteristics"
+        ]
+       },
+       "completenessScore": 0.75,
+       "collectedAt": "2026-01-01T00:00:00+00:00",
+       "old_price": 0,
+       "image_url": "",
+       "product_url": "https://example.com/demo/demo-015",
+       "reviews_count": 103,
+       "relevance_score": 0.8932,
+       "completeness_score": 0.75,
+       "domain": "example.com",
+       "id": "demo-015"
+      }
+     ]
+    },
+    "ozon": {
+     "status": "ok",
+     "count": 1,
+     "errorReason": "",
+     "diagnostics": {
+      "demo": true
+     },
+     "items": [
+      {
+       "source": "ozon",
+       "sourceType": "marketplace",
+       "realSourceHost": "example.com",
+       "title": "Куртка зимняя мужская с капюшоном Вьюга (пример)",
+       "brand": "Вьюга",
+       "model": "",
+       "sku": "",
+       "productId": "demo-017",
+       "category": "clothes",
+       "breadcrumbs": [],
+       "price": 8350,
+       "oldPrice": 0,
+       "discountPercent": 0,
+       "currency": "RUB",
+       "availability": "",
+       "seller": "Демо-продавец 9",
+       "rating": 4.3,
+       "reviewsCount": 41,
+       "images": [],
+       "mainImage": "",
+       "url": "https://example.com/demo/demo-017",
+       "characteristics": {
+        "Сезон": "зима",
+        "Пол": "мужской",
+        "Цвет": "серый"
+       },
+       "description": "",
+       "deliveryInfo": "",
+       "region": "Москва",
+       "geo": {
+        "requestedRegion": "Москва",
+        "detectedRegion": "",
+        "city": "Москва",
+        "deliveryRegion": "Москва",
+        "storeAddress": "",
+        "pickupAddress": "",
+        "warehouse": "",
+        "latitude": null,
+        "longitude": null
+       },
+       "relevanceScore": 0.9051,
+       "relevanceDetails": {
+        "matchedTokens": [
+         "куртка",
+         "зимняя",
+         "мужская"
+        ],
+        "missingTokens": [],
+        "characteristicsUsed": 3,
+        "textFieldsUsed": [
+         "title",
+         "brand",
+         "seller",
+         "characteristics"
+        ]
+       },
+       "completenessScore": 0.75,
+       "collectedAt": "2026-01-01T00:00:00+00:00",
+       "old_price": 0,
+       "image_url": "",
+       "product_url": "https://example.com/demo/demo-017",
+       "reviews_count": 41,
+       "relevance_score": 0.9051,
+       "completeness_score": 0.75,
+       "domain": "example.com",
+       "id": "demo-017"
+      }
+     ]
+    },
+    "yandex_market": {
+     "status": "error",
+     "count": 0,
+     "errorReason": "Демо: пример ошибки источника",
+     "diagnostics": {
+      "demo": true
+     },
+     "items": []
+    },
+    "runet": {
+     "status": "ok",
+     "count": 1,
+     "errorReason": "",
+     "diagnostics": {
+      "demo": true
+     },
+     "items": [
+      {
+       "source": "runet",
+       "sourceType": "runet",
+       "realSourceHost": "example.com",
+       "title": "Куртка зимняя мужская Полярный круг Экспедиция (пример)",
+       "brand": "Полярный круг",
+       "model": "",
+       "sku": "",
+       "productId": "demo-018",
+       "category": "clothes",
+       "breadcrumbs": [],
+       "price": 12900,
+       "oldPrice": 0,
+       "discountPercent": 0,
+       "currency": "RUB",
+       "availability": "limited_or_out_of_stock",
+       "seller": "Демо-ателье",
+       "rating": 0,
+       "reviewsCount": 0,
+       "images": [],
+       "mainImage": "",
+       "url": "https://example.com/demo/demo-018",
+       "characteristics": {
+        "Сезон": "зима",
+        "Пол": "мужской",
+        "Цвет": "зеленый"
+       },
+       "description": "",
+       "deliveryInfo": "",
+       "region": "Москва",
+       "geo": {
+        "requestedRegion": "Москва",
+        "detectedRegion": "",
+        "city": "Москва",
+        "deliveryRegion": "Москва",
+        "storeAddress": "",
+        "pickupAddress": "",
+        "warehouse": "",
+        "latitude": null,
+        "longitude": null
+       },
+       "relevanceScore": 0.8859,
+       "relevanceDetails": {
+        "matchedTokens": [
+         "куртка",
+         "зимняя",
+         "мужская"
+        ],
+        "missingTokens": [],
+        "characteristicsUsed": 3,
+        "textFieldsUsed": [
+         "title",
+         "brand",
+         "seller",
+         "characteristics"
+        ]
+       },
+       "completenessScore": 0.75,
+       "collectedAt": "2026-01-01T00:00:00+00:00",
+       "old_price": 0,
+       "image_url": "",
+       "product_url": "https://example.com/demo/demo-018",
+       "reviews_count": 0,
+       "relevance_score": 0.8859,
+       "completeness_score": 0.75,
+       "domain": "example.com",
+       "id": "demo-018"
+      }
+     ]
+    }
+   },
+   "recommended": [
+    {
+     "source": "wildberries",
+     "sourceType": "marketplace",
+     "realSourceHost": "example.com",
+     "title": "Куртка зимняя мужская Полярный круг (пример)",
+     "brand": "Полярный круг",
+     "model": "",
+     "sku": "",
+     "productId": "demo-015",
+     "category": "clothes",
+     "breadcrumbs": [],
+     "price": 7490,
+     "oldPrice": 0,
+     "discountPercent": 0,
+     "currency": "RUB",
+     "availability": "",
+     "seller": "Демо-продавец 7",
+     "rating": 4.5,
+     "reviewsCount": 103,
+     "images": [],
+     "mainImage": "",
+     "url": "https://example.com/demo/demo-015",
+     "characteristics": {
+      "Сезон": "зима",
+      "Пол": "мужской",
+      "Цвет": "черный"
+     },
+     "description": "",
+     "deliveryInfo": "",
+     "region": "Москва",
+     "geo": {
+      "requestedRegion": "Москва",
+      "detectedRegion": "",
+      "city": "Москва",
+      "deliveryRegion": "Москва",
+      "storeAddress": "",
+      "pickupAddress": "",
+      "warehouse": "",
+      "latitude": null,
+      "longitude": null
+     },
+     "relevanceScore": 0.8932,
+     "relevanceDetails": {
+      "matchedTokens": [
+       "куртка",
+       "зимняя",
+       "мужская"
+      ],
+      "missingTokens": [],
+      "characteristicsUsed": 3,
+      "textFieldsUsed": [
+       "title",
+       "brand",
+       "seller",
+       "characteristics"
+      ]
+     },
+     "completenessScore": 0.75,
+     "collectedAt": "2026-01-01T00:00:00+00:00",
+     "old_price": 0,
+     "image_url": "",
+     "product_url": "https://example.com/demo/demo-015",
+     "reviews_count": 103,
+     "relevance_score": 0.8932,
+     "completeness_score": 0.75,
+     "domain": "example.com",
+     "id": "demo-015",
+     "mlScore": 0.7058
+    },
+    {
+     "source": "ozon",
+     "sourceType": "marketplace",
+     "realSourceHost": "example.com",
+     "title": "Куртка зимняя мужская с капюшоном Вьюга (пример)",
+     "brand": "Вьюга",
+     "model": "",
+     "sku": "",
+     "productId": "demo-017",
+     "category": "clothes",
+     "breadcrumbs": [],
+     "price": 8350,
+     "oldPrice": 0,
+     "discountPercent": 0,
+     "currency": "RUB",
+     "availability": "",
+     "seller": "Демо-продавец 9",
+     "rating": 4.3,
+     "reviewsCount": 41,
+     "images": [],
+     "mainImage": "",
+     "url": "https://example.com/demo/demo-017",
+     "characteristics": {
+      "Сезон": "зима",
+      "Пол": "мужской",
+      "Цвет": "серый"
+     },
+     "description": "",
+     "deliveryInfo": "",
+     "region": "Москва",
+     "geo": {
+      "requestedRegion": "Москва",
+      "detectedRegion": "",
+      "city": "Москва",
+      "deliveryRegion": "Москва",
+      "storeAddress": "",
+      "pickupAddress": "",
+      "warehouse": "",
+      "latitude": null,
+      "longitude": null
+     },
+     "relevanceScore": 0.9051,
+     "relevanceDetails": {
+      "matchedTokens": [
+       "куртка",
+       "зимняя",
+       "мужская"
+      ],
+      "missingTokens": [],
+      "characteristicsUsed": 3,
+      "textFieldsUsed": [
+       "title",
+       "brand",
+       "seller",
+       "characteristics"
+      ]
+     },
+     "completenessScore": 0.75,
+     "collectedAt": "2026-01-01T00:00:00+00:00",
+     "old_price": 0,
+     "image_url": "",
+     "product_url": "https://example.com/demo/demo-017",
+     "reviews_count": 41,
+     "relevance_score": 0.9051,
+     "completeness_score": 0.75,
+     "domain": "example.com",
+     "id": "demo-017",
+     "mlScore": 0.6572
+    },
+    {
+     "source": "wildberries",
+     "sourceType": "marketplace",
+     "realSourceHost": "example.com",
+     "title": "Куртка зимняя мужская удлиненная Вьюга (пример)",
+     "brand": "Вьюга",
+     "model": "",
+     "sku": "",
+     "productId": "demo-016",
+     "category": "clothes",
+     "breadcrumbs": [],
+     "price": 8990,
+     "oldPrice": 0,
+     "discountPercent": 0,
+     "currency": "RUB",
+     "availability": "",
+     "seller": "Демо-продавец 8",
+     "rating": 0,
+     "reviewsCount": 0,
+     "images": [],
+     "mainImage": "",
+     "url": "https://example.com/demo/demo-016",
+     "characteristics": {
+      "Сезон": "зима",
+      "Пол": "мужской",
+      "Цвет": "синий"
+     },
+     "description": "",
+     "deliveryInfo": "",
+     "region": "Москва",
+     "geo": {
+      "requestedRegion": "Москва",
+      "detectedRegion": "",
+      "city": "Москва",
+      "deliveryRegion": "Москва",
+      "storeAddress": "",
+      "pickupAddress": "",
+      "warehouse": "",
+      "latitude": null,
+      "longitude": null
+     },
+     "relevanceScore": 0.9055,
+     "relevanceDetails": {
+      "matchedTokens": [
+       "куртка",
+       "зимняя",
+       "мужская"
+      ],
+      "missingTokens": [],
+      "characteristicsUsed": 3,
+      "textFieldsUsed": [
+       "title",
+       "brand",
+       "seller",
+       "characteristics"
+      ]
+     },
+     "completenessScore": 0.6667,
+     "collectedAt": "2026-01-01T00:00:00+00:00",
+     "old_price": 0,
+     "image_url": "",
+     "product_url": "https://example.com/demo/demo-016",
+     "reviews_count": 0,
+     "relevance_score": 0.9055,
+     "completeness_score": 0.6667,
+     "domain": "example.com",
+     "id": "demo-016",
+     "mlScore": 0.6183
+    },
+    {
+     "source": "runet",
+     "sourceType": "runet",
+     "realSourceHost": "example.com",
+     "title": "Куртка зимняя мужская Полярный круг Экспедиция (пример)",
+     "brand": "Полярный круг",
+     "model": "",
+     "sku": "",
+     "productId": "demo-018",
+     "category": "clothes",
+     "breadcrumbs": [],
+     "price": 12900,
+     "oldPrice": 0,
+     "discountPercent": 0,
+     "currency": "RUB",
+     "availability": "limited_or_out_of_stock",
+     "seller": "Демо-ателье",
+     "rating": 0,
+     "reviewsCount": 0,
+     "images": [],
+     "mainImage": "",
+     "url": "https://example.com/demo/demo-018",
+     "characteristics": {
+      "Сезон": "зима",
+      "Пол": "мужской",
+      "Цвет": "зеленый"
+     },
+     "description": "",
+     "deliveryInfo": "",
+     "region": "Москва",
+     "geo": {
+      "requestedRegion": "Москва",
+      "detectedRegion": "",
+      "city": "Москва",
+      "deliveryRegion": "Москва",
+      "storeAddress": "",
+      "pickupAddress": "",
+      "warehouse": "",
+      "latitude": null,
+      "longitude": null
+     },
+     "relevanceScore": 0.8859,
+     "relevanceDetails": {
+      "matchedTokens": [
+       "куртка",
+       "зимняя",
+       "мужская"
+      ],
+      "missingTokens": [],
+      "characteristicsUsed": 3,
+      "textFieldsUsed": [
+       "title",
+       "brand",
+       "seller",
+       "characteristics"
+      ]
+     },
+     "completenessScore": 0.75,
+     "collectedAt": "2026-01-01T00:00:00+00:00",
+     "old_price": 0,
+     "image_url": "",
+     "product_url": "https://example.com/demo/demo-018",
+     "reviews_count": 0,
+     "relevance_score": 0.8859,
+     "completeness_score": 0.75,
+     "domain": "example.com",
+     "id": "demo-018",
+     "mlScore": 0.3595
+    }
+   ],
+   "summary": {
+    "totalFound": 4,
+    "minPrice": 7490,
+    "maxPrice": 12900,
+    "sourcesUsed": [
+     "wildberries",
+     "ozon",
+     "runet"
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,381 @@
+{
+  "notice": "Синтетические данные для демонстрации и тестов. Бренды, товары, цены, продавцы и отзывы вымышлены.",
+  "queries": [
+    "шины 205/55 R16",
+    "ноутбук",
+    "лазерный принтер",
+    "куртка зимняя мужская"
+  ],
+  "unavailable": {
+    "tires": {
+      "ozon": {
+        "status": "blocked",
+        "reason": "Демо: пример источника, ограничившего доступ"
+      }
+    },
+    "clothes": {
+      "yandex_market": {
+        "status": "error",
+        "reason": "Демо: пример ошибки источника"
+      }
+    }
+  },
+  "offers": [
+    {
+      "source": "wildberries",
+      "category": "tires",
+      "keywords": [
+        "шины",
+        "205/55",
+        "r16"
+      ],
+      "title": "Шины зимние Северный Тракт 205/55 R16 (пример)",
+      "brand": "Северный Тракт",
+      "productId": "demo-001",
+      "price": 4890,
+      "seller": "Демо-продавец 1",
+      "characteristics": {
+        "Размер": "205/55 R16",
+        "Сезон": "зима",
+        "Индекс скорости": "H"
+      },
+      "rating": 4.6,
+      "reviewsCount": 38,
+      "availability": "in_stock"
+    },
+    {
+      "source": "wildberries",
+      "category": "tires",
+      "keywords": [
+        "шины",
+        "205/55",
+        "r16"
+      ],
+      "title": "Шины летние Ровный Путь 205/55 R16 (пример)",
+      "brand": "Ровный Путь",
+      "productId": "demo-002",
+      "price": 4350,
+      "seller": "Демо-продавец 2",
+      "characteristics": {
+        "Размер": "205/55 R16",
+        "Сезон": "лето",
+        "Индекс скорости": "H"
+      },
+      "rating": 4.2,
+      "reviewsCount": 12
+    },
+    {
+      "source": "yandex_market",
+      "category": "tires",
+      "keywords": [
+        "шины",
+        "205/55",
+        "r16"
+      ],
+      "title": "Шины всесезонные Ровный Путь 205/55 R16 (пример)",
+      "brand": "Ровный Путь",
+      "productId": "demo-003",
+      "price": 5120,
+      "seller": "Демо-магазин А",
+      "characteristics": {
+        "Размер": "205/55 R16",
+        "Сезон": "всесезонные",
+        "Индекс скорости": "H"
+      },
+      "oldPrice": 5700,
+      "discountPercent": 10
+    },
+    {
+      "source": "yandex_market",
+      "category": "tires",
+      "keywords": [
+        "шины",
+        "205/55",
+        "r16"
+      ],
+      "title": "Шины зимние Метелица 205/55 R16 шипованные (пример)",
+      "brand": "Метелица",
+      "productId": "demo-004",
+      "price": 6240,
+      "seller": "Демо-магазин Б",
+      "characteristics": {
+        "Размер": "205/55 R16",
+        "Сезон": "зима",
+        "Индекс скорости": "H"
+      },
+      "rating": 4.8,
+      "reviewsCount": 71
+    },
+    {
+      "source": "runet",
+      "category": "tires",
+      "keywords": [
+        "шины",
+        "205/55",
+        "r16"
+      ],
+      "title": "Шины летние Метелица Спорт 205/55 R16 (пример)",
+      "brand": "Метелица",
+      "productId": "demo-005",
+      "price": 5580,
+      "seller": "Демо шинный центр",
+      "characteristics": {
+        "Размер": "205/55 R16",
+        "Сезон": "лето",
+        "Индекс скорости": "H"
+      },
+      "availability": "in_stock",
+      "deliveryInfo": "Самовывоз, пример адреса не указан"
+    },
+    {
+      "source": "wildberries",
+      "category": "office",
+      "keywords": [
+        "ноутбук"
+      ],
+      "title": "Ноутбук Квант Лайт 15 8 ГБ (пример)",
+      "brand": "Квант",
+      "productId": "demo-006",
+      "price": 34990,
+      "seller": "Демо-продавец 3",
+      "characteristics": {
+        "Диагональ": "15.6",
+        "Оперативная память": "8 ГБ",
+        "Накопитель": "SSD 512 ГБ"
+      },
+      "rating": 4.1,
+      "reviewsCount": 9
+    },
+    {
+      "source": "ozon",
+      "category": "office",
+      "keywords": [
+        "ноутбук"
+      ],
+      "title": "Ноутбук Квант Про 15 16 ГБ (пример)",
+      "brand": "Квант",
+      "productId": "demo-007",
+      "price": 52490,
+      "seller": "Демо-продавец 4",
+      "characteristics": {
+        "Диагональ": "15.6",
+        "Оперативная память": "16 ГБ",
+        "Накопитель": "SSD 512 ГБ"
+      },
+      "rating": 4.7,
+      "reviewsCount": 54,
+      "availability": "in_stock"
+    },
+    {
+      "source": "ozon",
+      "category": "office",
+      "keywords": [
+        "ноутбук"
+      ],
+      "title": "Ноутбук Орбита Офис 15 8 ГБ (пример)",
+      "brand": "Орбита",
+      "productId": "demo-008",
+      "price": 38700,
+      "seller": "Демо-продавец 5",
+      "characteristics": {
+        "Диагональ": "15.6",
+        "Оперативная память": "8 ГБ",
+        "Накопитель": "SSD 512 ГБ"
+      }
+    },
+    {
+      "source": "yandex_market",
+      "category": "office",
+      "keywords": [
+        "ноутбук"
+      ],
+      "title": "Ноутбук Орбита Студия 15 32 ГБ (пример)",
+      "brand": "Орбита",
+      "productId": "demo-009",
+      "price": 78900,
+      "seller": "Демо-магазин В",
+      "characteristics": {
+        "Диагональ": "15.6",
+        "Оперативная память": "32 ГБ",
+        "Накопитель": "SSD 512 ГБ"
+      },
+      "rating": 4.9,
+      "reviewsCount": 17
+    },
+    {
+      "source": "runet",
+      "category": "office",
+      "keywords": [
+        "ноутбук"
+      ],
+      "title": "Ноутбук Квант Лайт 15 16 ГБ (пример)",
+      "brand": "Квант",
+      "productId": "demo-010",
+      "price": 41200,
+      "seller": "Демо-офис-маркет",
+      "characteristics": {
+        "Диагональ": "15.6",
+        "Оперативная память": "16 ГБ",
+        "Накопитель": "SSD 512 ГБ"
+      },
+      "availability": "in_stock"
+    },
+    {
+      "source": "wildberries",
+      "category": "office",
+      "keywords": [
+        "принтер",
+        "мфу",
+        "лазерный"
+      ],
+      "title": "Лазерный принтер Печатник М100 (пример)",
+      "brand": "Печатник",
+      "productId": "demo-011",
+      "price": 11990,
+      "seller": "Демо-продавец 6",
+      "characteristics": {
+        "Тип": "принтер",
+        "Печать": "лазерная",
+        "Формат": "A4"
+      }
+    },
+    {
+      "source": "ozon",
+      "category": "office",
+      "keywords": [
+        "принтер",
+        "мфу",
+        "лазерный"
+      ],
+      "title": "МФУ лазерный принтер Печатник М250 (пример)",
+      "brand": "Печатник",
+      "productId": "demo-012",
+      "price": 18450,
+      "seller": "Демо-продавец 4",
+      "characteristics": {
+        "Тип": "МФУ",
+        "Печать": "лазерная",
+        "Формат": "A4"
+      },
+      "rating": 4.4,
+      "reviewsCount": 22
+    },
+    {
+      "source": "yandex_market",
+      "category": "office",
+      "keywords": [
+        "принтер",
+        "мфу",
+        "лазерный"
+      ],
+      "title": "Лазерный принтер Копир Плюс 20 (пример)",
+      "brand": "Копир Плюс",
+      "productId": "demo-013",
+      "price": 13300,
+      "seller": "Демо-магазин А",
+      "characteristics": {
+        "Тип": "принтер",
+        "Печать": "лазерная",
+        "Формат": "A4"
+      },
+      "rating": 4,
+      "reviewsCount": 6
+    },
+    {
+      "source": "runet",
+      "category": "office",
+      "keywords": [
+        "принтер",
+        "мфу",
+        "лазерный"
+      ],
+      "title": "Лазерный принтер Копир Плюс 30 сетевой (пример)",
+      "brand": "Копир Плюс",
+      "productId": "demo-014",
+      "price": 16900,
+      "seller": "Демо-офис-маркет",
+      "characteristics": {
+        "Тип": "принтер",
+        "Печать": "лазерная",
+        "Формат": "A4"
+      }
+    },
+    {
+      "source": "wildberries",
+      "category": "clothes",
+      "keywords": [
+        "куртка",
+        "пуховик"
+      ],
+      "title": "Куртка зимняя мужская Полярный круг (пример)",
+      "brand": "Полярный круг",
+      "productId": "demo-015",
+      "price": 7490,
+      "seller": "Демо-продавец 7",
+      "characteristics": {
+        "Сезон": "зима",
+        "Пол": "мужской",
+        "Цвет": "черный"
+      },
+      "rating": 4.5,
+      "reviewsCount": 103
+    },
+    {
+      "source": "wildberries",
+      "category": "clothes",
+      "keywords": [
+        "куртка",
+        "пуховик"
+      ],
+      "title": "Куртка зимняя мужская удлиненная Вьюга (пример)",
+      "brand": "Вьюга",
+      "productId": "demo-016",
+      "price": 8990,
+      "seller": "Демо-продавец 8",
+      "characteristics": {
+        "Сезон": "зима",
+        "Пол": "мужской",
+        "Цвет": "синий"
+      }
+    },
+    {
+      "source": "ozon",
+      "category": "clothes",
+      "keywords": [
+        "куртка",
+        "пуховик"
+      ],
+      "title": "Куртка зимняя мужская с капюшоном Вьюга (пример)",
+      "brand": "Вьюга",
+      "productId": "demo-017",
+      "price": 8350,
+      "seller": "Демо-продавец 9",
+      "characteristics": {
+        "Сезон": "зима",
+        "Пол": "мужской",
+        "Цвет": "серый"
+      },
+      "rating": 4.3,
+      "reviewsCount": 41
+    },
+    {
+      "source": "runet",
+      "category": "clothes",
+      "keywords": [
+        "куртка",
+        "пуховик"
+      ],
+      "title": "Куртка зимняя мужская Полярный круг Экспедиция (пример)",
+      "brand": "Полярный круг",
+      "productId": "demo-018",
+      "price": 12900,
+      "seller": "Демо-ателье",
+      "characteristics": {
+        "Сезон": "зима",
+        "Пол": "мужской",
+        "Цвет": "зеленый"
+      },
+      "availability": "limited_or_out_of_stock"
+    }
+  ]
+}
