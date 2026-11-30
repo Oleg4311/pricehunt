@@ -4,7 +4,7 @@
 По запросу, категории и региону сервис собирает предложения из Wildberries, Ozon, Яндекс Маркета и
 интернет-магазинов Рунета, приводит их к одному формату, ранжирует и показывает по источникам.
 
-[![CI](https://github.com/Oleg4311/tenderhack_spb_2026/actions/workflows/ci.yml/badge.svg)](https://github.com/Oleg4311/tenderhack_spb_2026/actions/workflows/ci.yml)
+[![CI](https://github.com/Oleg4311/pricehunt/actions/workflows/ci.yml/badge.svg)](https://github.com/Oleg4311/pricehunt/actions/workflows/ci.yml)
 
 ![Демо-режим: результаты поиска на вымышленных данных](docs/screenshots/results-tires.png)
 
@@ -126,7 +126,7 @@ app/parsers/service.py ── оркестрация
 
 ## Команда
 
-Вклад каждого виден в [истории коммитов](https://github.com/Oleg4311/tenderhack_spb_2026/commits/hackathon).
+Вклад каждого виден в [истории коммитов](https://github.com/Oleg4311/pricehunt/commits/hackathon).
 
 | Участник | Что видно в истории |
 |---|---|
@@ -148,7 +148,7 @@ CI дополнительно собирает оба образа, подним
 ## Хакатон и доработки после него
 
 Состояние на конец хакатона отмечено тегом
-[`hackathon`](https://github.com/Oleg4311/tenderhack_spb_2026/tree/hackathon).
+[`hackathon`](https://github.com/Oleg4311/pricehunt/tree/hackathon).
 
 После хакатона (с помощью [Claude Code](https://claude.com/claude-code)):
 
