@@ -1,7 +1,8 @@
 """Demo mode: synthetic offers instead of live sources.
 
-Set DEMO_MODE=1 to run the whole search pipeline (query normalization, relevance
-scoring, ranking, grouping) without any network request. Every product, price and
+Demo mode is the default: the whole search pipeline (query normalization, relevance
+scoring, ranking, grouping) runs without any network request. Live mode must be
+requested explicitly with DEMO_MODE=0. Every product, price and
 shop in ``offers.json`` is invented; the links point to example.com.
 """
 from __future__ import annotations
@@ -15,12 +16,18 @@ from typing import Any
 from app.parsers.common import ProductItem, SourceResult, default_geo
 
 DEMO_NOTICE = "Демо-режим: товары, цены и продавцы вымышлены, запросы к площадкам не выполняются."
+LIVE_WARNING = (
+    "Live mode (DEMO_MODE=0): requests go to third-party sites. Check that their rules allow "
+    "automated access before using it. / Живой режим: перед использованием проверьте, что правила "
+    "площадок разрешают автоматический сбор данных."
+)
 DEMO_COLLECTED_AT = "2026-01-01T00:00:00+00:00"
 _DATA_FILE = Path(__file__).with_name("offers.json")
 
 
 def demo_mode() -> bool:
-    return os.getenv("DEMO_MODE", "").strip().lower() in {"1", "true", "yes"}
+    # Anything but an explicit "0" (unset, empty, a typo) keeps the safe demo mode.
+    return os.getenv("DEMO_MODE", "").strip() != "0"
 
 
 @lru_cache(maxsize=1)
