@@ -1,72 +1,104 @@
-"""Source parsers on synthetic payloads shaped like the structures the code reads."""
+"""Source parsers on synthetic pages."""
 import asyncio
-import logging
+import json
 
-from app.parsers.aggregator import AggregatorParser
+import httpx
+import pytest
+
+from app.parsers import marketplaces, runet
 from app.parsers.common import ProductItem
-from app.parsers.http_client import ProxyManager, mask_proxy
-from app.parsers.ozon import OzonParser
+from app.parsers.http_client import Fetcher
+from app.parsers.marketplaces import OzonParser, WildberriesParser, YandexMarketParser, node_price
 from app.parsers.runet import RunetParser
-from app.parsers.wildberries import WildberriesParser
-from app.parsers.yandex_market import YandexMarketParser
 
 
-def test_wildberries_prices_are_converted_from_kopecks():
-    raw = {
-        "id": 12345678,
-        "name": "Куртка",
-        "brand": "Пример",
-        "sizes": [{"name": "48", "price": {"total": 749000, "basic": 999000}}],
-        "reviewRating": 4.5,
-        "feedbacks": 10,
-    }
-    item = WildberriesParser()._from_search_product(raw, "Москва", "clothes")
-    assert (item.price, item.oldPrice) == (7490, 9990)
-    assert item.title == "Пример Куртка"
-    assert item.url == "https://www.wildberries.ru/catalog/12345678/detail.aspx"
+def serve(monkeypatch, module, handler):
+    monkeypatch.setattr(module, "Fetcher", lambda: Fetcher(transport=httpx.MockTransport(handler)))
 
 
-def test_ozon_items_from_stringified_widget_state():
-    data = {"widgetStates": {"x": '{"items": [{"title": "Ноутбук", "link": "/product/demo-1/", "price": "45 990 ₽"}]}'}}
-    [item] = OzonParser()._items_from_json(data, "Москва", "office", 5)
-    assert (item.title, item.price) == ("Ноутбук", 45990)
-    assert item.url == "https://www.ozon.ru/product/demo-1/"
+def page_with(state):
+    return f"<html><script>window.__INITIAL_STATE__ = {json.dumps(state, ensure_ascii=False)};</script></html>"
 
 
-def test_yandex_nested_price():
-    parser = YandexMarketParser()
-    assert parser._extract_price({"price": {"discount": {"percent": 15}, "value": 1990}}) == 1990
-    assert parser._extract_price({"prices": {"min": {"value": "2500"}}}) == 2500
-    assert parser._extract_price({"price": "3 100"}) == 3100
+@pytest.mark.parametrize(
+    ("node", "price"),
+    [
+        ({"price": {"discount": {"percent": 15}, "value": 1990}}, 1990),
+        ({"prices": {"min": {"value": "2500"}}}, 2500),
+        ({"price": "3 100 ₽"}, 3100),
+        ({"id": 1}, 0),
+    ],
+)
+def test_node_price(node, price):
+    assert node_price(node) == price
 
 
-def test_price_ru_offer_is_attributed_to_its_shop():
-    parser = AggregatorParser()
-    raw = {"name": "Принтер", "price": 10000, "slug": "p/demo", "shop_info": {"name": "Ozon", "site": "https://ozon.ru"}}
-    item = parser._item_from_price_ru(raw, "Москва", "office")
-    assert (item.source, item.price, item.url) == ("ozon", 10000, "https://price.ru/p/demo/")
+@pytest.mark.parametrize("parser_class", [WildberriesParser, OzonParser, YandexMarketParser])
+def test_marketplace_reads_its_public_search_page(monkeypatch, parser_class):
+    requested = []
+    host = parser_class.host
 
-    other = raw | {"shop_info": {"name": "Демо-магазин", "site": "https://www.shop.example.com"}}
-    item = parser._item_from_price_ru(other, "Москва", "office")
-    assert (item.source, item.realSourceHost) == ("runet", "shop.example.com")
+    def handler(request):
+        requested.append(str(request.url))
+        if request.url.path == "/robots.txt":
+            return httpx.Response(404)
+        products = [
+            {"name": "Ноутбук Пример", "url": "/product/1", "price": 45990},
+            {"name": "Реклама", "url": "https://ads.example.com/x", "price": 1},
+        ]
+        return httpx.Response(200, text=page_with({"items": products}))
 
-
-def test_price_ru_raw_dump_is_off_by_default(monkeypatch, tmp_path):
-    monkeypatch.delenv("PRICE_RU_DUMP_RAW_OFFERS", raising=False)
-    monkeypatch.setenv("PRICE_RU_DUMP_DIR", str(tmp_path))
-    AggregatorParser()._dump_raw_offers(query="q", page=1, payload=[], debug={})
-    assert list(tmp_path.iterdir()) == []
-
-
-def test_price_ru_search_maps_a_synthetic_response(monkeypatch):
-    async def fake_post(self, url, payload, timeout=15):
-        offer = {"name": "Принтер", "price": 9000, "slug": "demo", "shop_info": {"name": "Wildberries"}}
-        return {"items": [offer, offer]}
-
-    monkeypatch.setattr(AggregatorParser, "_post_price_ru_json", fake_post)
-    result = asyncio.run(AggregatorParser().search("принтер", category="office"))
+    serve(monkeypatch, marketplaces, handler)
+    result = asyncio.run(parser_class().search("ноутбук"))
     assert result.status == "ok"
-    assert [(i.source, i.price) for i in result.items] == [("wildberries", 9000)]
+    assert [(i.title, i.price, i.url) for i in result.items] == [("Ноутбук Пример", 45990, f"https://{host}/product/1")]
+    # robots.txt and the search page: nothing else is requested
+    assert len(requested) == 2
+
+
+@pytest.mark.parametrize(("code", "status"), [(403, "blocked"), (429, "blocked"), (498, "blocked"), (500, "error")])
+def test_marketplace_reports_a_refusal_after_one_attempt(monkeypatch, code, status):
+    paths = []
+
+    def handler(request):
+        paths.append(request.url.path)
+        return httpx.Response(404 if request.url.path == "/robots.txt" else code)
+
+    serve(monkeypatch, marketplaces, handler)
+    result = asyncio.run(OzonParser().search("ноутбук"))
+    assert (result.status, result.items) == (status, [])
+    assert paths == ["/robots.txt", "/search/"]
+
+
+def test_shops_that_refuse_are_reported_as_blocked(monkeypatch):
+    seen = []
+
+    def handler(request):
+        seen.append(request.url.host)
+        return httpx.Response(403)
+
+    serve(monkeypatch, runet, handler)
+    result = asyncio.run(RunetParser().search("принтер", category="office"))
+    assert result.status == "blocked"
+    assert sorted(result.diagnostics["refused"]) == sorted(runet.SITE_POOL["office"])
+    assert len(seen) == len(set(seen))  # one request per shop, no retries or other pages
+
+
+def test_shop_product_page_is_parsed(monkeypatch):
+    monkeypatch.setitem(runet.SITE_POOL, "office", ["oldi.ru"])
+    product = {"@type": "Product", "name": "Принтер Пример", "offers": {"price": "9900.00"}}
+
+    def handler(request):
+        path = request.url.path
+        if path == "/robots.txt":
+            return httpx.Response(404)
+        if path.startswith("/search"):
+            return httpx.Response(200, text='<a href="/catalog/element/1">Принтер</a>')
+        return httpx.Response(200, text=f'<script type="application/ld+json">{json.dumps(product)}</script>')
+
+    serve(monkeypatch, runet, handler)
+    result = asyncio.run(RunetParser().search("принтер", category="office"))
+    assert [(i.title, i.price, i.seller) for i in result.items] == [("Принтер Пример", 9900, "OLDI")]
 
 
 def test_runet_availability_checks_the_negative_first():
@@ -81,14 +113,3 @@ def test_runet_availability_checks_the_negative_first():
 def test_runet_keeps_only_product_links_of_the_host():
     links = ["https://oldi.ru/catalog/element/1", "https://other.example.com/catalog/2", "https://oldi.ru/about"]
     assert RunetParser()._filter_links(links, "oldi.ru", {"allow": ["/catalog/"]}) == links[:1]
-
-
-def test_proxy_credentials_never_reach_the_log(monkeypatch, caplog):
-    monkeypatch.setenv("PROXY_URL", "http://demo-user:demo-secret@proxy.example.com:8080")
-    monkeypatch.delenv("PROXY_LIST", raising=False)
-    manager = ProxyManager()
-    with caplog.at_level(logging.INFO):
-        manager.report_failure(manager.get(), 403)
-    assert "proxy.example.com:8080" in caplog.text
-    assert "demo-secret" not in caplog.text and "demo-user" not in caplog.text
-    assert mask_proxy("demo-user:demo-secret@proxy.example.com") == "***"

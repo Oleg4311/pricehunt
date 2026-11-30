@@ -2,7 +2,6 @@ from fastapi import APIRouter, Query
 from pydantic import BaseModel, Field
 
 from app.demo.source import demo_mode, demo_suggestions
-from app.parsers.aggregator import AggregatorParser
 from app.parsers.query_normalizer import SYNONYMS, expand_query, normalize_query
 from app.parsers.service import search_products
 
@@ -40,12 +39,10 @@ async def suggest(q: str = Query(..., min_length=1)):
     local.extend([key for key in SYNONYMS if needle in key][:5])
 
     if demo_mode():
-        remote = {"suggestions": demo_suggestions(normalized or needle), "source": "demo"}
-    else:
-        remote = await AggregatorParser().suggest(normalized or needle, limit=8)
+        local += demo_suggestions(normalized or needle)
     seen = set()
     suggestions = []
-    for value in local + remote.get("suggestions", []):
+    for value in local:
         text = str(value).strip()
         key = text.lower()
         if not text or key in seen:
@@ -61,6 +58,5 @@ async def suggest(q: str = Query(..., min_length=1)):
         "normalizedQuery": normalized,
         "correctedQuery": corrected,
         "suggestions": suggestions,
-        "source": remote.get("source", "local"),
-        "sourcePolicy": "backend web-flow only; no external API key/sdk",
+        "source": "demo" if demo_mode() else "local",
     }

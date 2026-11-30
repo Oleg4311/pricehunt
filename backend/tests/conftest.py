@@ -3,7 +3,7 @@ import socket
 
 import pytest
 
-from app.parsers import service
+from app.parsers import http_client
 
 _LOOPBACK = {"127.0.0.1", "::1", "localhost"}
 _real_connect = socket.socket.connect
@@ -29,6 +29,5 @@ def no_external_network(monkeypatch):
 @pytest.fixture(autouse=True)
 def clean_state(monkeypatch):
     monkeypatch.delenv("DEMO_MODE", raising=False)
-    service._SOURCE_CACHE.clear()
-    yield
-    service._SOURCE_CACHE.clear()
+    # Fresh memory of refusals and no pauses between requests.
+    monkeypatch.setattr(http_client, "host_policy", http_client.HostPolicy(min_delay=0))
