@@ -59,13 +59,11 @@ jobs:
 
   docker:
     runs-on: ubuntu-latest
-    env:
-      DEMO_MODE: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Start the demo with Docker Compose
+      - name: Start with the default settings (demo mode)
         run: docker compose up -d --build --wait --wait-timeout 180
       - name: Search through the frontend proxy
         run: |

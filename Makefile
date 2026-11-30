@@ -1,14 +1,14 @@
-.PHONY: demo up down logs status health install-backend install-frontend dev-backend dev-frontend test lint snapshot
+.PHONY: up live down logs status health install-backend install-frontend dev-backend dev-frontend test lint snapshot
 
 # ── Docker ──────────────────────────────────────────────────────────────────
 
-# Демо на вымышленных данных: http://localhost:3000
-demo:
-	DEMO_MODE=1 docker compose up -d --build
-
-# Живой поиск (или то, что указано в .env)
+# Демо на вымышленных данных (по умолчанию, если в .env не задано иное): http://localhost:3000
 up:
 	docker compose up -d --build
+
+# Живой поиск: сначала проверьте, что правила площадок разрешают автоматический сбор
+live:
+	DEMO_MODE=0 docker compose up -d --build
 
 down:
 	docker compose down

@@ -14,6 +14,7 @@ def offer(source, title="Ноутбук Пример", price=100.0, n=1):
 @pytest.fixture
 def fake_sources(monkeypatch):
     """WB answers, Ozon is blocked, Yandex raises, runet is empty."""
+    monkeypatch.setenv("DEMO_MODE", "0")  # the live pipeline, on fake parsers
     calls = []
 
     def parser(source, behaviour):
