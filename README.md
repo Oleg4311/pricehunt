@@ -150,7 +150,7 @@ CI дополнительно собирает оба образа, подним
 Состояние на конец хакатона отмечено тегом
 [`hackathon`](https://github.com/Oleg4311/pricehunt/tree/hackathon).
 
-После хакатона (с помощью [Claude Code](https://claude.com/claude-code)):
+После хакатона:
 
 - **убрано всё, что маскировало автоматизацию или обходило защиту**: подмена признаков браузера, имитация
   TLS и User-Agent, ротация прокси, повторы после блокировки, браузерный сбор через Playwright, внутренние API
@@ -208,6 +208,6 @@ It uses a plain HTTP client with an honest User-Agent, obeys robots.txt, keeps a
 and treats a refusal as final, so many sources are reported as `blocked`. In a check on 2026-11-30 Wildberries
 answered HTTP 498, Ozon's robots.txt disallowed the page and Yandex Market returned a page with offers; shops
 were not checked. The evasion techniques written during the hackathon were removed from the current code.
-Post-hackathon changes were made with Claude Code. Team contributions are visible in the commit history; the
+Post-hackathon changes were made later. Team contributions are visible in the commit history; the
 repository owner,
 Oleg4311, is a full-stack developer. No license has been chosen.
