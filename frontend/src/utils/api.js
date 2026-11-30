@@ -44,6 +44,5 @@ export async function fetchSuggest(q) {
     correctedQuery: data.correctedQuery || '',
     normalizedQuery: data.normalizedQuery || '',
     source: data.source || '',
-    sourcePolicy: data.sourcePolicy || '',
   }
 }
