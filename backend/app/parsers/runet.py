@@ -4,10 +4,9 @@ import re
 from urllib.parse import quote_plus, urlparse
 from xml.etree import ElementTree
 
-from app.parsers.browser import fetch_rendered_html
 from app.parsers.common import ProductItem, SourceResult, clean_text, default_geo, normalize_price
-from app.parsers.extractors import extract_product_from_html, extract_product_links, find_products_in_json
-from app.parsers.http_client import Fetcher, browser_headers
+from app.parsers.extractors import extract_product_from_html, extract_product_links
+from app.parsers.http_client import Fetcher
 
 logger = logging.getLogger(__name__)
 
@@ -16,6 +15,9 @@ SITE_POOL = {
     "office": ["foroffice.ru", "oldi.ru", "price.ru", "komus.ru"],
     "clothes": ["zolla.com", "sportmaster.ru", "kari.com", "sela.ru"],
 }
+
+# Sitemap files read per shop and search at most
+MAX_SITEMAPS = 3
 
 # Normalize user-supplied category to pool keys
 _CATEGORY_ALIASES: dict[str, str] = {
@@ -104,7 +106,6 @@ ADAPTERS = {
         "seller": "Zolla",
     },
     "sportmaster.ru": {
-        "preflight": "https://www.sportmaster.ru/",
         "search": [
             "https://www.sportmaster.ru/catalog/search/?text={q}",
             "https://www.sportmaster.ru/search/?text={q}",
@@ -114,7 +115,6 @@ ADAPTERS = {
         "seller": "Спортмастер",
     },
     "kari.com": {
-        "preflight": "https://kari.com/",
         "search": [
             "https://kari.com/catalog/?q={q}",
             "https://kari.com/search/?q={q}",
@@ -124,7 +124,6 @@ ADAPTERS = {
         "seller": "kari",
     },
     "sela.ru": {
-        "preflight": "https://sela.ru/",
         "search": [
             "https://sela.ru/search/?q={q}",
             "https://sela.ru/catalog/?q={q}",
@@ -136,10 +135,6 @@ ADAPTERS = {
 }
 
 
-# Sites that always block plain HTTP — go straight to Playwright, skip the failed HTTP round-trip.
-BROWSER_FIRST_HOSTS = {"sportmaster.ru", "kari.com", "4tochki.ru", "sela.ru"}
-
-
 class RunetParser:
     source = "runet"
 
@@ -147,182 +142,77 @@ class RunetParser:
         cat_key = _resolve_category(category)
         hosts = SITE_POOL.get(cat_key, SITE_POOL["tires"])
         per_host = max(1, limit // max(1, len(hosts)) + 1)
-        logger.info("[runet] query=%r category=%s cat_key=%s hosts=%s", query, category, cat_key, hosts)
+        logger.info("[runet] query=%r category=%s hosts=%s", query, cat_key, hosts)
+        found: dict[str, list[ProductItem]] = {host: [] for host in hosts}
+        refused: dict[str, str] = {}
         async with Fetcher() as fetcher:
             tasks = [
                 asyncio.wait_for(
-                    self._search_host(fetcher, host, query, region, category, per_host),
-                    timeout=30,
+                    self._search_host(fetcher, host, query, region, cat_key, per_host, found[host], refused),
+                    timeout=40,
                 )
                 for host in hosts
             ]
-            chunks = await asyncio.gather(*tasks, return_exceptions=True)
-        items: list[ProductItem] = []
-        for host, chunk in zip(hosts, chunks, strict=True):
-            if isinstance(chunk, list):
-                logger.info("[runet] host=%s found=%d", host, len(chunk))
-                items.extend(chunk)
-            elif isinstance(chunk, Exception):
-                logger.info("[runet] host=%s error=%s", host, type(chunk).__name__)
-        items = self._dedupe(items)[:limit]
-        logger.info("[runet] total_items=%d", len(items))
-        return SourceResult(self.source, "ok" if items else "empty", len(items), "", items)
+            outcomes = await asyncio.gather(*tasks, return_exceptions=True)
+        for host, outcome in zip(hosts, outcomes, strict=True):
+            if isinstance(outcome, Exception):
+                logger.info("[runet] host=%s error=%s", host, type(outcome).__name__)
+        items = self._dedupe([item for host in hosts for item in found[host]])[:limit]
+        diagnostics = {"hosts": hosts, "refused": refused}
+        if items:
+            return SourceResult(self.source, "ok", len(items), "", items, diagnostics=diagnostics)
+        if len(refused) == len(hosts):
+            reason = "all shops refused automated access"
+            return SourceResult(self.source, "blocked", errorReason=reason, diagnostics=diagnostics)
+        return SourceResult(self.source, "empty", diagnostics=diagnostics)
 
-    async def _search_host(self, fetcher: Fetcher, host: str, query: str, region: str, category: str, limit: int) -> list[ProductItem]:
-        items: list[ProductItem] = []
+    async def _search_host(
+        self,
+        fetcher: Fetcher,
+        host: str,
+        query: str,
+        region: str,
+        category: str,
+        limit: int,
+        items: list[ProductItem],
+        refused: dict[str, str],
+    ) -> None:
+        """Append products to `items` one by one, so a timeout keeps what was already read."""
         q = quote_plus(query)
-        html = ""
-        base_url = f"https://{host}/"
         adapter = ADAPTERS.get(host, {})
         links: list[str] = []
-        # Preflight: some sites (e.g. sportmaster) require a homepage visit for session cookies
-        if adapter.get("preflight"):
-            try:
-                await asyncio.wait_for(
-                    fetcher.get_text(adapter["preflight"], source=self.source, headers=browser_headers(referer="https://www.google.com/", source=self.source), retries=0),
-                    timeout=5,
-                )
-            except Exception:
-                pass
-
-        patterns = adapter.get("search") or SEARCH_PATTERNS
-        for pattern in patterns:
+        for pattern in adapter.get("search") or SEARCH_PATTERNS:
             url = pattern.format(host=host, q=q)
-            # Browser-first: skip the HTTP round-trip for hosts that always block it
-            should_try_browser = host in BROWSER_FIRST_HOSTS
-            html = ""
-            if not should_try_browser:
-                try:
-                    resp = await asyncio.wait_for(
-                        fetcher.get_text(url, source=self.source, headers=browser_headers(referer=base_url, source=self.source), retries=0),
-                        timeout=8,
-                    )
-                    if resp.blocked:
-                        should_try_browser = True
-                    else:
-                        html = resp.text or ""
-                except Exception:
-                    should_try_browser = True
-            if should_try_browser:
-                try:
-                    rendered = await asyncio.wait_for(
-                        fetch_rendered_html(
-                            url,
-                            referer=base_url,
-                            wait_selectors=['a[href*="/catalog/"]', 'a[href*="/product"]', ".product", ".item", "article"],
-                            scroll_steps=2,
-                        ),
-                        timeout=14,
-                    )
-                except Exception:
-                    rendered = None
-                if rendered:
-                    html = rendered.html or ""
-                    # XHR-first: extract products directly from captured API payloads
-                    if rendered.product_payloads:
-                        logger.info("[runet] host=%s xhr_payloads=%d", host, len(rendered.product_payloads))
-                        for payload in rendered.product_payloads:
-                            for raw in find_products_in_json(payload)[:limit]:
-                                item = self._item_from_raw(raw, host, base_url, region, category, adapter)
-                                if item:
-                                    items.append(item)
-                        if items:
-                            return items[:limit]
-            links = self._filter_links(extract_product_links(html, url), host, adapter)
-            logger.info("[runet] host=%s pattern=%s html_links=%d", host, url, len(links))
+            response = await fetcher.get_text(url)
+            if response.blocked:
+                # A refusal ends the work with this shop.
+                refused[host] = response.reason
+                return
+            links = self._filter_links(extract_product_links(response.text, url), host, adapter)
+            logger.info("[runet] host=%s page=%s links=%d", host, url, len(links))
             if links:
                 break
         if not links:
-            try:
-                links = await asyncio.wait_for(self._discover_links_from_sitemaps(fetcher, host, query, category, limit * 3), timeout=4)
-            except Exception:
-                links = []
-        async def _fetch_detail_page(link: str) -> ProductItem | None:
-            detail_html = ""
-            if host in BROWSER_FIRST_HOSTS:
-                try:
-                    rendered = await asyncio.wait_for(
-                        fetch_rendered_html(link, referer=base_url, wait_selectors=["h1", ".product", ".price"], scroll_steps=1),
-                        timeout=7,
-                    )
-                except Exception:
-                    return None
-                if not rendered or rendered.status in ("blocked", "error") or not rendered.html:
-                    return None
-                detail_html = rendered.html
-            else:
-                try:
-                    detail = await asyncio.wait_for(
-                        fetcher.get_text(link, source=self.source, referer=base_url, retries=0),
-                        timeout=6,
-                    )
-                except Exception:
-                    return None
-                detail_html = detail.text or ""
-                if detail.blocked or not detail_html:
-                    try:
-                        rendered = await asyncio.wait_for(
-                            fetch_rendered_html(link, referer=base_url, wait_selectors=["h1", ".product", ".price"], scroll_steps=1),
-                            timeout=5,
-                        )
-                    except Exception:
-                        rendered = None
-                    if not rendered or rendered.status == "blocked" or not rendered.html:
-                        return None
-                    detail_html = rendered.html
-            item = extract_product_from_html(detail_html, link, self.source)
+            links = await self._discover_links_from_sitemaps(fetcher, host, query, category, limit)
+        for link in links[:limit]:
+            response = await fetcher.get_text(link)
+            if response.blocked:
+                refused[host] = response.reason
+                return
+            if not response.text:
+                continue
+            item = extract_product_from_html(response.text, link, self.source)
             if not item.title and not item.price:
-                return None
+                continue
             item.source = self.source
             item.sourceType = "runet"
             item.realSourceHost = urlparse(link).netloc
             item.category = category
             item.region = region
             item.geo = default_geo(region) | {k: v for k, v in item.geo.items() if v}
-            self._apply_host_adapter(item, detail_html, adapter)
-            self._enrich_geo_availability(item, detail_html, region)
-            return item
-
-        # Parallel detail fetching — up to 4 concurrent per host
-        detail_tasks = [_fetch_detail_page(link) for link in links[:limit]]
-        detail_results = await asyncio.gather(*detail_tasks, return_exceptions=True)
-        for result in detail_results:
-            if isinstance(result, ProductItem):
-                items.append(result)
-        return items
-
-    def _item_from_raw(self, raw: dict, host: str, base_url: str, region: str, category: str, adapter: dict) -> ProductItem | None:
-        from app.parsers.common import normalize_url
-        title = (raw.get("name") or raw.get("title") or raw.get("goodsName") or raw.get("displayName") or "").strip()
-        if not title:
-            return None
-        price = normalize_price(raw.get("price") or raw.get("salePrice") or raw.get("finalPrice") or raw.get("priceValue") or 0)
-        link = raw.get("url") or raw.get("link") or raw.get("productUrl") or raw.get("href") or ""
-        if link:
-            link = normalize_url(link, base_url)
-        image = raw.get("image") or raw.get("imageUrl") or raw.get("picture") or raw.get("img") or ""
-        if image and not image.startswith("http"):
-            image = normalize_url(image, base_url)
-        brand = (raw.get("brand") or raw.get("brandName") or "")
-        if isinstance(brand, dict):
-            brand = brand.get("name") or ""
-        item = ProductItem(
-            source=self.source,
-            sourceType="runet",
-            realSourceHost=host,
-            title=clean_text(title),
-            brand=clean_text(brand),
-            price=price,
-            url=link,
-            mainImage=str(image),
-            images=[str(image)] if image else [],
-            category=category,
-            region=region,
-            geo=default_geo(region),
-        )
-        if adapter.get("seller") and not item.seller:
-            item.seller = adapter["seller"]
-        return item
+            self._apply_host_adapter(item, response.text, adapter)
+            self._enrich_geo_availability(item, response.text, region)
+            items.append(item)
 
     def _apply_host_adapter(self, item: ProductItem, html: str, adapter: dict) -> None:
         text = clean_text(re.sub(r"<[^>]+>", " ", html or ""))
@@ -355,7 +245,7 @@ class RunetParser:
 
     async def _discover_links_from_sitemaps(self, fetcher: Fetcher, host: str, query: str, category: str, limit: int) -> list[str]:
         sitemap_urls = [f"https://{host}/sitemap.xml", f"https://{host}/sitemap_index.xml"]
-        robots = await fetcher.get_text(f"https://{host}/robots.txt", source=self.source, retries=0)
+        robots = await fetcher.get_text(f"https://{host}/robots.txt")
         if robots.text:
             for match in re.findall(r"(?im)^sitemap:\s*(\S+)", robots.text):
                 if match not in sitemap_urls:
@@ -371,13 +261,13 @@ class RunetParser:
 
         seen_sitemaps: set[str] = set()
         queue = sitemap_urls[:8]
-        while queue and len(found) < limit:
+        while queue and len(found) < limit and len(seen_sitemaps) < MAX_SITEMAPS:
             sitemap = queue.pop(0)
             if sitemap in seen_sitemaps:
                 continue
             seen_sitemaps.add(sitemap)
-            resp = await fetcher.get_text(sitemap, source=self.source, retries=0)
-            if not resp.text or resp.blocked:
+            resp = await fetcher.get_text(sitemap)
+            if not resp.text:
                 continue
             urls = self._parse_sitemap_urls(resp.text)
             nested = [u for u in urls if "sitemap" in u.lower() and u not in seen_sitemaps]

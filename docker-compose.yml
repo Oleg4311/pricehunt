@@ -10,8 +10,6 @@ services:
       - PYTHONUNBUFFERED=1
       # 1 = synthetic offers, no requests to any external site
       - DEMO_MODE=${DEMO_MODE:-0}
-      - PROXY_URL=${PROXY_URL:-}
-      - PROXY_LIST=${PROXY_LIST:-}
     networks:
       - tenderhack_net
     healthcheck:

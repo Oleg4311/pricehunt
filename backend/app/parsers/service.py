@@ -1,18 +1,14 @@
 import asyncio
-import copy
 import logging
 import time
 from typing import Any
 
 from app.demo.source import DEMO_NOTICE, demo_mode, run_demo_source
 from app.parsers.common import SOURCE_KEYS, SourceResult, calculate_completeness, calculate_relevance, relevance_breakdown
-from app.parsers.aggregator import AggregatorParser
 from app.parsers.ml_ranker import rank_items
-from app.parsers.ozon import OzonParser
+from app.parsers.marketplaces import OzonParser, WildberriesParser, YandexMarketParser
 from app.parsers.query_normalizer import detect_category_from_query, expand_query, normalize_query
 from app.parsers.runet import RunetParser, _resolve_category
-from app.parsers.wildberries import WildberriesParser
-from app.parsers.yandex_market import YandexMarketParser
 
 logger = logging.getLogger(__name__)
 
@@ -35,183 +31,25 @@ CATEGORY_SOURCES = {
     "office": _ALL_SOURCES,
 }
 
-_SOURCE_CACHE: dict[tuple[str, str, str, str], SourceResult] = {}
-
-
-def _cache_key(source: str, query: str, category: str, region: str) -> tuple[str, str, str, str]:
-    return (source, query, category, region)
-
-
-def _clone_result(result: SourceResult) -> SourceResult:
-    return copy.deepcopy(result)
-
-
-def _cache_get(source: str, query: str, category: str, region: str) -> SourceResult | None:
-    cached = _SOURCE_CACHE.get(_cache_key(source, query, category, region))
-    if cached and cached.items:
-        result = _clone_result(cached)
-        result.errorReason = ""
-        result.status = "ok"
-        result.diagnostics = {"cacheHit": True}
-        return result
-    return None
-
-
-def _cache_put(source: str, query: str, category: str, region: str, result: SourceResult) -> None:
-    if result.status == "ok" and result.items:
-        _SOURCE_CACHE[_cache_key(source, query, category, region)] = _clone_result(result)
-
-
-async def _run_source(source: str, query: str, expanded: list[str], category: str, region: str, limit: int) -> SourceResult:
+async def _run_source(source: str, query: str, category: str, region: str, limit: int) -> SourceResult:
+    """One attempt per source: a refusal or a failure is reported as it is."""
     started = time.perf_counter()
     try:
         parser = PARSERS[source]()
         result = await asyncio.wait_for(parser.search(query, region=region, limit=limit, category=category), timeout=75)
-        if result.status == "empty" and source != "runet":
-            for variant in expanded[1:3]:
-                result = await asyncio.wait_for(parser.search(variant, region=region, limit=limit, category=category), timeout=45)
-                if result.items or result.status == "blocked":
-                    break
-        latency = int((time.perf_counter() - started) * 1000)
-        HEALTH[source] = {
-            "source": source,
-            "status": result.status,
-            "lastError": result.errorReason,
-            "lastLatencyMs": latency,
-            "lastItemsCount": len(result.items),
-        }
-        if result.status == "ok" and result.items:
-            _cache_put(source, query, category, region, result)
-        elif result.status in {"blocked", "error", "empty"}:
-            cached = _cache_get(source, query, category, region)
-            if cached:
-                HEALTH[source]["status"] = "ok"
-                HEALTH[source]["lastError"] = "served from cache after source failure"
-                HEALTH[source]["lastItemsCount"] = len(cached.items)
-                return cached
-        return result
     except asyncio.TimeoutError:
-        cached = _cache_get(source, query, category, region)
-        if cached:
-            HEALTH[source] = {"source": source, "status": "ok", "lastError": "served from cache after timeout", "lastLatencyMs": int((time.perf_counter() - started) * 1000), "lastItemsCount": len(cached.items)}
-            return cached
-        HEALTH[source] = {"source": source, "status": "error", "lastError": "source timeout > 75s", "lastLatencyMs": int((time.perf_counter() - started) * 1000), "lastItemsCount": 0}
-        return SourceResult(source, "error", errorReason="source timeout > 75s")
+        result = SourceResult(source, "error", errorReason="source timeout > 75s")
     except Exception as exc:
-        cached = _cache_get(source, query, category, region)
-        if cached:
-            HEALTH[source] = {"source": source, "status": "ok", "lastError": "served from cache after exception", "lastLatencyMs": int((time.perf_counter() - started) * 1000), "lastItemsCount": len(cached.items)}
-            return cached
-        HEALTH[source] = {"source": source, "status": "error", "lastError": str(exc), "lastLatencyMs": int((time.perf_counter() - started) * 1000), "lastItemsCount": 0}
-        return SourceResult(source, "error", errorReason=str(exc))
-
-
-async def _run_aggregator(query: str, expanded: list[str], category: str, region: str, limit: int) -> SourceResult:
-    started = time.perf_counter()
-    source = "aggregator"
-    try:
-        parser = AggregatorParser()
-        result = await asyncio.wait_for(
-            parser.search(query, region=region, limit=limit, category=category), timeout=45
-        )
-        # If primary query returns few items, try first expanded variant in parallel
-        if len(result.items) < 5 and len(expanded) > 1:
-            alt_query = expanded[1]
-            try:
-                alt = await asyncio.wait_for(
-                    parser.search(alt_query, region=region, limit=limit, category=category), timeout=15
-                )
-                if alt.items:
-                    combined = result.items + [i for i in alt.items if i not in result.items]
-                    result.items = parser._dedupe(combined)
-                    result.count = len(result.items)
-                    if result.status == "empty":
-                        result.status = "ok"
-            except Exception:
-                pass
-        HEALTH[source] = {
-            "source": source,
-            "status": result.status,
-            "lastError": result.errorReason,
-            "lastLatencyMs": int((time.perf_counter() - started) * 1000),
-            "lastItemsCount": len(result.items),
-        }
-        return result
-    except Exception as exc:
-        HEALTH[source] = {
-            "source": source,
-            "status": "error",
-            "lastError": str(exc),
-            "lastLatencyMs": int((time.perf_counter() - started) * 1000),
-            "lastItemsCount": 0,
-        }
-        return SourceResult(source, "error", errorReason=str(exc))
-
-
-async def _run_price_ru(
-    query: str,
-    expanded: list[str],
-    category: str,
-    region: str,
-    limit: int,
-) -> SourceResult:
-    """Query price.ru once per search; the offers are split between sources afterwards."""
-    started = time.perf_counter()
-    try:
-        parser = AggregatorParser()
-        result = await asyncio.wait_for(
-            parser.search(query, region=region, limit=limit, category=category), timeout=45
-        )
-        if len(result.items) < 5 and len(expanded) > 1:
-            alt_query = expanded[1]
-            try:
-                alt = await asyncio.wait_for(
-                    parser.search(alt_query, region=region, limit=limit, category=category), timeout=15
-                )
-                if alt.items:
-                    combined = result.items + [i for i in alt.items if i not in result.items]
-                    result.items = parser._dedupe(combined)
-                    result.count = len(result.items)
-                    if result.status == "empty":
-                        result.status = "ok"
-            except Exception:
-                logger.info("[price.ru] expanded query failed", exc_info=True)
-        result.diagnostics = {**result.diagnostics, "latencyMs": int((time.perf_counter() - started) * 1000)}
-        return result
-    except Exception as exc:
-        return SourceResult(
-            "aggregator",
-            "error",
-            errorReason=f"price.ru augmentation error: {type(exc).__name__}",
-            diagnostics={"latencyMs": int((time.perf_counter() - started) * 1000)},
-        )
-
-
-def _merge_price_ru(bucket: SourceResult, price_ru: SourceResult) -> None:
-    """Add the price.ru offers that belong to this source and keep the direct parser's status visible."""
-    items = [
-        item
-        for item in price_ru.items
-        if (item.source if item.source in SOURCE_KEYS else "runet") == bucket.source
-    ]
-    info = {
-        "sourceHost": "price.ru",
-        "mode": "always_on_augmentation",
-        "targetSource": bucket.source,
-        "priceRuStatus": price_ru.status,
-        "priceRuErrorReason": price_ru.errorReason,
-        "priceRuOfferGraph": price_ru.diagnostics,
-        "itemsAdded": len(items),
+        logger.info("[%s] failed", source, exc_info=True)
+        result = SourceResult(source, "error", errorReason=f"source failed: {type(exc).__name__}")
+    HEALTH[source] = {
+        "source": source,
+        "status": result.status,
+        "lastError": result.errorReason,
+        "lastLatencyMs": int((time.perf_counter() - started) * 1000),
+        "lastItemsCount": len(result.items),
     }
-    bucket.diagnostics["priceRuAugmentation"] = info
-    if not items:
-        return
-    bucket.items.extend(items)
-    if bucket.status in {"blocked", "error", "empty"}:
-        bucket.diagnostics["directStatus"] = bucket.status
-        bucket.diagnostics["directErrorReason"] = bucket.errorReason
-        bucket.status = "ok"
-        bucket.errorReason = ""
+    return result
 
 
 def _postprocess(result: SourceResult, normalized: str, limit: int) -> SourceResult:
@@ -245,15 +83,16 @@ async def search_products(query: str, category: str, region: str, limit: int = 1
     limit = max(1, min(int(limit or 10), 30))
 
     demo = demo_mode()
-    runner = run_demo_source if demo else _run_source
     active_sources = CATEGORY_SOURCES.get(category, SOURCE_KEYS)
     tasks = {
-        source: asyncio.create_task(runner(source, normalized, expanded, category, region, limit))
+        source: asyncio.create_task(
+            run_demo_source(source, normalized, expanded, category, region, limit)
+            if demo
+            else _run_source(source, normalized, category, region, limit)
+        )
         for source in active_sources
     }
-    price_ru_task = None if demo else asyncio.create_task(_run_price_ru(normalized, expanded, category, region, limit))
-    all_tasks = list(tasks.values()) + ([price_ru_task] if price_ru_task else [])
-    done, pending = await asyncio.wait(all_tasks, timeout=85)
+    done, pending = await asyncio.wait(tasks.values(), timeout=85)
     for task in pending:
         task.cancel()
     if pending:
@@ -275,13 +114,6 @@ async def search_products(query: str, category: str, region: str, limit: int = 1
         else:
             raw_by_source[source] = SourceResult(source, "error", errorReason="global timeout > 85s")
 
-    if price_ru_task:
-        if price_ru_task in done and not price_ru_task.cancelled():
-            price_ru = price_ru_task.result()
-        else:
-            price_ru = SourceResult("aggregator", "error", errorReason="global timeout > 85s")
-        for source in active_sources:
-            _merge_price_ru(raw_by_source[source], price_ru)
     raw = [raw_by_source[source] for source in SOURCE_KEYS]
 
     groups = {}

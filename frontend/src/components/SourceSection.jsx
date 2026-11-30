@@ -69,12 +69,6 @@ export default function SourceSection({ data }) {
           <div className={styles.warning}>{data.errorReason}</div>
         )}
 
-        {data.diagnostics?.directStatus && (
-          <div className={styles.warning}>
-            Прямой запрос к источнику не дал результата ({data.diagnostics.directStatus}): показаны предложения из price.ru
-          </div>
-        )}
-
         {min > 0 && (
           <div className={styles.priceRange}>
             {min !== max
