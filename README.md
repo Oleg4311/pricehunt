@@ -177,7 +177,7 @@ CI дополнительно собирает оба образа, подним
 | Ozon | `blocked`: запрет в `robots.txt` |
 | Яндекс Маркет | `ok`: разобраны 3 позиции (точность цен и названий не сверялась с сайтом) |
 
-Магазины Рунета и работа живого режима в Docker не проверялись. Страницы, которые заполняются скриптами,
+Повторная проверка 01.12.2026 в Docker, один поиск «ноутбук»: Wildberries и Ozon `blocked`, Яндекс Маркет `ok` (5 позиций), магазины Рунета `empty` (три отказали по `robots.txt` или HTTP 403, ещё один не дал позиций). Страницы, которые заполняются скриптами,
 без браузера дадут `empty`. Разрешение в `robots.txt` не означает, что правила сайта допускают сбор данных:
 перед использованием живого режима это нужно проверить. Структуры страниц меняются; тесты на синтетических
 данных этого не обнаружат.
@@ -207,7 +207,7 @@ Live mode is opt-in (`DEMO_MODE=0`); check that the rules of the sites allow aut
 It uses a plain HTTP client with an honest User-Agent, obeys robots.txt, keeps a moderate request rate
 and treats a refusal as final, so many sources are reported as `blocked`. In a check on 2026-11-30 Wildberries
 answered HTTP 498, Ozon's robots.txt disallowed the page and Yandex Market returned a page with offers; shops
-were not checked. The evasion techniques written during the hackathon were removed from the current code.
+were not checked. A Docker run on 2026-12-01 gave the same marketplace statuses; the shops returned no offers. The evasion techniques written during the hackathon were removed from the current code.
 Post-hackathon changes were made later. Team contributions are visible in the commit history; the
 repository owner,
 Oleg4311, is a full-stack developer. No license has been chosen.
