@@ -11,4 +11,3 @@ dist/
 .pytest_cache/
 .ruff_cache/
 .idea/
-.claude/settings.local.json
